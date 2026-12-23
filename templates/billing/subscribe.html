@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Subscribe — {{ plan.name }}{% endblock %}
+{% block page_title %}Subscribe to {{ plan.name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('billing.plans') }}">Plans</a></li><li class="breadcrumb-item active">{{ plan.name }}</li>{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="erp-card"><div class="erp-card-header"><span><i class="bi bi-credit-card me-2 text-primary"></i>{{ plan.name }} Plan — ₹{{ "{:,}".format(plan.price_monthly) }}/month</span></div><div class="p-4">
+  {% if has_payment %}
+  <div class="alert alert-info small mb-4"><i class="bi bi-info-circle me-2"></i>You'll be redirected to our secure payment page after confirming.</div>
+  <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-4"><h6 class="fw-bold">What you're getting:</h6>
+      <ul class="small text-muted">
+        <li>{{ 'Unlimited' if plan.max_users==-1 else plan.max_users }} users</li>
+        <li>{{ 'Unlimited' if plan.max_products==-1 else plan.max_products }} products</li>
+        {% if plan.api_access %}<li>REST API access</li>{% endif %}
+        {% if plan.workflow %}<li>Workflow & approval engine</li>{% endif %}
+        <li>{{ plan.support|title }} support</li>
+      </ul>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 fw-bold py-2"><i class="bi bi-credit-card me-2"></i>Pay ₹{{ "{:,}".format(plan.price_monthly) }} and Subscribe</button>
+  </form>
+  {% else %}
+  <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>Payment gateway is not configured. Contact your administrator or support to enable subscriptions.</div>
+  <a href="{{ url_for('billing.plans') }}" class="btn btn-outline-secondary w-100">Back to Plans</a>
+  {% endif %}
+</div></div>
+</div></div>
+{% endblock %}

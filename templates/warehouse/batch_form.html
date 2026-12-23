@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}New Batch{% endblock %}
+{% block page_title %}Record New Batch{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('warehouse.list_batches') }}">Batches</a></li><li class="breadcrumb-item active">New</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7">
+<div class="erp-card"><div class="erp-card-header"><span>Batch Details</span></div><div class="p-4">
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><div class="row g-3">
+  <div class="col-md-6"><label class="form-label fw-semibold">Product *</label><select name="product_id" class="form-select" required><option value="">Select...</option>{% for p in products %}<option value="{{ p.product_id }}">{{ p.name }} ({{ p.product_id }})</option>{% endfor %}</select></div>
+  <div class="col-md-6"><label class="form-label fw-semibold">Warehouse</label><select name="warehouse_id" class="form-select"><option value="">Select...</option>{% for w in warehouses %}<option value="{{ w.warehouse_id }}">{{ w.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><label class="form-label fw-semibold">Batch / Lot No *</label><input type="text" name="batch_no" class="form-control" required></div>
+  <div class="col-md-4"><label class="form-label fw-semibold">Qty</label><input type="number" name="quantity" class="form-control" step="0.01" min="0"></div>
+  <div class="col-md-4"><label class="form-label fw-semibold">Unit Cost (₹)</label><input type="number" name="unit_cost" class="form-control" step="0.01" min="0"></div>
+  <div class="col-md-6"><label class="form-label fw-semibold">Manufacture Date</label><input type="date" name="manufacture_date" class="form-control"></div>
+  <div class="col-md-6"><label class="form-label fw-semibold">Expiry Date</label><input type="date" name="expiry_date" class="form-control"></div>
+  <div class="col-12 pt-2"><button type="submit" class="btn btn-primary px-4">Create Batch</button></div>
+</div></form>
+</div></div>
+</div></div>{% endblock %}

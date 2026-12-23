@@ -1,0 +1,25 @@
+{%extends"base.html"%}{%block title%}Custom Reports{%endblock%}{%block page_title%}Custom Report Builder{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">Custom Reports</li>{%endblock%}
+{%block content%}
+<div class="erp-card mb-4"><div class="p-4">
+<form method="GET" class="row g-3">
+<div class="col-md-2"><label class="form-label fw-semibold">Report Type</label>
+<select name="type" class="form-select"><option value="sales" {{'selected' if report_type=='sales'}}>Sales Invoices</option><option value="purchases" {{'selected' if report_type=='purchases'}}>Purchase Orders</option><option value="stock" {{'selected' if report_type=='stock'}}>Stock Valuation</option></select></div>
+<div class="col-md-2"><label class="form-label fw-semibold">From Date</label><input type="date" name="from" value="{{from_date}}" class="form-control"></div>
+<div class="col-md-2"><label class="form-label fw-semibold">To Date</label><input type="date" name="to" value="{{to_date}}" class="form-control"></div>
+<div class="col-md-2 d-flex align-items-end gap-2">
+<button class="btn btn-primary w-100">Run</button>
+<a href="?type={{report_type}}&from={{from_date}}&to={{to_date}}&format=csv" class="btn btn-outline-success w-100"><i class="bi bi-download me-1"></i>CSV</a>
+</div>
+</form></div></div>
+<div class="erp-card"><div class="p-3 border-bottom"><strong>{{data|length}} records</strong> <span class="text-muted">— {{report_type|title}} from {{from_date}} to {{to_date}}</span></div>
+<div class="table-responsive">
+{% if data %}
+<table class="table erp-table mb-0">
+<thead><tr>{% for k in data[0].keys() if k not in ['_id'] %}<th>{{k|replace('_',' ')|title}}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in data %}
+<tr>{% for k,v in row.items() if k not in ['_id'] %}<td class="small">{% if v is number %}{{"{:,.2f}".format(v)}}{% else %}{{v|string|truncate(40)}}{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="p-4 text-muted text-center">No data for this period</div>{% endif %}
+</div></div>
+{%endblock%}

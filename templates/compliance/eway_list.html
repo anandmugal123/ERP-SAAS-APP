@@ -1,0 +1,14 @@
+{%extends"base.html"%}{%block title%}e-Way Bills{%endblock%}{%block page_title%}e-Way Bills{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">e-Way Bills</li>{%endblock%}
+{%block page_actions%}<a href="{{url_for('compliance.create_eway')}}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New e-Way Bill</a>{%endblock%}
+{%block content%}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>EWB ID</th><th>Invoice</th><th>e-Way Bill No.</th><th>To</th><th>Value</th><th>Vehicle</th><th>Valid Upto</th><th>Status</th></tr></thead>
+<tbody>{% for b in bills %}
+<tr><td>{{b.eway_id}}</td><td>{{b.invoice_id or '—'}}</td>
+<td><strong>{{b.eway_bill_no or 'PENDING'}}</strong></td>
+<td>{{b.to_name[:30]}}</td><td>₹{{"%.0f"|format(b.total_value|float)}}</td>
+<td>{{b.vehicle_no}}</td><td>{{b.valid_upto}}</td>
+<td><span class="badge bg-{{'success' if b.status=='GENERATED' else 'warning'}}-subtle text-{{'success' if b.status=='GENERATED' else 'warning'}}">{{b.status}}</span></td>
+</tr>{% else %}<tr><td colspan="8" class="text-muted text-center py-4">No e-Way Bills yet</td></tr>{% endfor %}
+</tbody></table></div></div>{%endblock%}

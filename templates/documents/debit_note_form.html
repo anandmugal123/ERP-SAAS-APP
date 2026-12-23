@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}New Debit Note{% endblock %}
+{% block page_title %}Issue Debit Note (Purchase Return){% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('docs.debit_note_list') }}">Debit Notes</a></li><li class="breadcrumb-item active">New</li>{% endblock %}
+{% block content %}
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="erp-card mb-4">
+      <div class="erp-card-header"><span>Reference AP Invoice</span></div>
+      <div class="p-4 row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Against AP Invoice *</label>
+          <select name="ap_invoice_id" class="form-select" required>
+            <option value="">-- Select AP Invoice --</option>
+            {% for ap in ap_invoices %}<option value="{{ ap.ap_id }}">{{ ap.ap_id }} — ₹{{ "%.2f"|format(ap.gross_total|float) }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Reason *</label>
+          <input type="text" name="reason" class="form-control" placeholder="e.g. Defective goods, Short supply" required>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input type="checkbox" name="remove_stock" value="yes" class="form-check-input" id="removestock" checked>
+            <label class="form-check-label" for="removestock">Remove returned goods from stock</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="erp-card">
+      <div class="erp-card-header"><span>Returned Items</span></div>
+      <div class="p-4">
+        <table class="table"><thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th></th></tr></thead>
+        <tbody id="lineBody">
+          <tr>
+            <td><select name="product_id[]" class="form-select form-select-sm product-sel"><option value="">-- Select --</option>{% for p in products %}<option value="{{ p.product_id }}" data-price="{{ p.unit_price or 0 }}">{{ p.name }}</option>{% endfor %}</select></td>
+            <td><input type="number" name="quantity[]" class="form-control form-control-sm qty" step="0.01" value="1"></td>
+            <td><input type="number" name="unit_price[]" class="form-control form-control-sm price" step="0.01" value="0"></td>
+            <td><span class="line-total fw-semibold">0.00</span></td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger del-row"><i class="bi bi-trash"></i></button></td>
+          </tr>
+        </tbody></table>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="addRow"><i class="bi bi-plus me-1"></i>Add Item</button>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="erp-card mb-3 border-warning" style="border-width:2px!important">
+      <div class="erp-card-header" style="background:rgba(186,117,23,.07)"><span class="text-warning fw-bold">Debit Note Summary</span></div>
+      <div class="p-3">
+        <div class="d-flex justify-content-between mb-2"><span>Subtotal:</span><span id="subtotal">₹0.00</span></div>
+        <div class="d-flex justify-content-between mb-2"><span>Tax (GST):</span><span id="taxamt">₹0.00</span></div>
+        <div class="d-flex justify-content-between fw-bold fs-5"><span>Debit Amount:</span><span id="total">₹0.00</span></div>
+      </div>
+    </div>
+    <div class="alert alert-warning small"><i class="bi bi-info-circle me-2"></i>AP Invoice balance reduced. ITC reversed automatically.</div>
+    <button type="submit" class="btn btn-warning w-100 fw-bold text-dark"><i class="bi bi-file-earmark-minus me-2"></i>Issue Debit Note</button>
+  </div>
+</div>
+</form>
+<script>
+const products={}; {% for p in products %}products["{{ p.product_id }}"]={{ p.unit_price or 0 }};{% endfor %}
+function recalc(){let sub=0;document.querySelectorAll('#lineBody tr').forEach(r=>{const q=parseFloat(r.querySelector('.qty')?.value||0);const p=parseFloat(r.querySelector('.price')?.value||0);const t=q*p;sub+=t;const lt=r.querySelector('.line-total');if(lt)lt.textContent=t.toFixed(2);});const tax=sub*0.18;document.getElementById('subtotal').textContent='₹'+sub.toFixed(2);document.getElementById('taxamt').textContent='₹'+tax.toFixed(2);document.getElementById('total').textContent='₹'+(sub+tax).toFixed(2);}
+function addRow(){const tbody=document.getElementById('lineBody');const r=tbody.querySelector('tr').cloneNode(true);r.querySelectorAll('input').forEach(i=>i.value=i.type==='number'?0:'');r.querySelector('.line-total').textContent='0.00';tbody.appendChild(r);bindRow(r);}
+function bindRow(r){r.querySelector('.product-sel')?.addEventListener('change',e=>{const p=e.target.closest('tr').querySelector('.price');if(p)p.value=products[e.target.value]||0;recalc();});r.querySelector('.qty')?.addEventListener('input',recalc);r.querySelector('.price')?.addEventListener('input',recalc);r.querySelector('.del-row')?.addEventListener('click',()=>{if(document.querySelectorAll('#lineBody tr').length>1)r.remove();recalc();});}
+document.querySelectorAll('#lineBody tr').forEach(bindRow);
+document.getElementById('addRow').addEventListener('click',addRow);
+</script>
+{% endblock %}

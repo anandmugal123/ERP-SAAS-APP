@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}GST{% endblock %}
+{% block page_title %}GST Dashboard{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">GST</li>{% endblock %}
+{% block page_actions %}<a href="{{ url_for('gst.gstr1') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-text me-1"></i>GSTR-1</a>{% endblock %}
+{% block content %}
+<form class="mb-4 d-flex gap-2 align-items-center">
+  <label class="fw-semibold small">Month:</label>
+  <input type="month" name="month" class="form-control" style="width:auto" value="{{ month }}">
+  <button class="btn btn-primary btn-sm">Filter</button>
+</form>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="erp-stat-card" style="border-top:3px solid #10b981"><div class="stat-icon bg-success-subtle text-success"><i class="bi bi-arrow-up-circle"></i></div><div><div class="stat-value text-success" style="font-size:18px">₹{{ "%.2f"|format(total_output) }}</div><div class="stat-label">Output GST (Collected)</div></div></div></div>
+  <div class="col-md-4"><div class="erp-stat-card" style="border-top:3px solid #4f46e5"><div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-arrow-down-circle"></i></div><div><div class="stat-value text-primary" style="font-size:18px">₹{{ "%.2f"|format(total_input) }}</div><div class="stat-label">Input GST (ITC)</div></div></div></div>
+  <div class="col-md-4"><div class="erp-stat-card" style="border-top:3px solid {{ '#ef4444' if net_gst > 0 else '#10b981' }}"><div class="stat-icon bg-{{ 'danger' if net_gst > 0 else 'success' }}-subtle text-{{ 'danger' if net_gst > 0 else 'success' }}"><i class="bi bi-percent"></i></div><div><div class="stat-value text-{{ 'danger' if net_gst > 0 else 'success' }}" style="font-size:18px">₹{{ "%.2f"|format(net_gst|abs) }}</div><div class="stat-label">{{ 'GST Payable' if net_gst > 0 else 'ITC Refundable' }}</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-md-6"><div class="erp-card"><div class="erp-card-header"><span class="text-success"><i class="bi bi-arrow-up-circle me-2"></i>Output GST (Sales)</span></div>
+  <div class="table-responsive"><table class="table erp-table mb-0"><thead><tr><th>Ref ID</th><th>GSTIN</th><th>Tax Type</th><th>Rate</th><th class="text-end">Taxable</th><th class="text-end">Tax</th></tr></thead>
+  <tbody>{% for t in output %}<tr><td><code>{{ t.ref_id }}</code></td><td class="small">{{ t.gstin }}</td><td class="small">{{ t.tax_type }}</td><td>{{ t.tax_rate }}%</td><td class="text-end">₹{{ "%.2f"|format(t.taxable_amount|float) }}</td><td class="text-end fw-semibold text-success">₹{{ "%.2f"|format(t.tax_amount|float) }}</td></tr>{% else %}<tr><td colspan="6" class="text-muted text-center py-3">No output GST</td></tr>{% endfor %}</tbody>
+  </table></div></div></div>
+  <div class="col-md-6"><div class="erp-card"><div class="erp-card-header"><span class="text-primary"><i class="bi bi-arrow-down-circle me-2"></i>Input GST / ITC (Purchases)</span></div>
+  <div class="table-responsive"><table class="table erp-table mb-0"><thead><tr><th>Ref ID</th><th>GSTIN</th><th>Tax Type</th><th>Rate</th><th class="text-end">Taxable</th><th class="text-end">ITC</th></tr></thead>
+  <tbody>{% for t in input_ %}<tr><td><code>{{ t.ref_id }}</code></td><td class="small">{{ t.gstin }}</td><td class="small">{{ t.tax_type }}</td><td>{{ t.tax_rate }}%</td><td class="text-end">₹{{ "%.2f"|format(t.taxable_amount|float) }}</td><td class="text-end fw-semibold text-primary">₹{{ "%.2f"|format(t.tax_amount|float) }}</td></tr>{% else %}<tr><td colspan="6" class="text-muted text-center py-3">No input GST</td></tr>{% endfor %}</tbody>
+  </table></div></div></div>
+</div>
+{% endblock %}

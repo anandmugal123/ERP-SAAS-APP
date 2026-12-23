@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Purchase Orders{% endblock %}
+{% block page_title %}Purchase Orders{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Purchase Orders</li>{% endblock %}
+{% block page_actions %}
+<a href="{{ url_for('purchase_order.create_po') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Create PO
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="erp-card">
+    <div class="erp-card-header">
+        <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>All Purchase Orders ({{ pos|length }})</h6>
+        <div class="d-flex gap-2">
+            <span class="badge status-open">OPEN</span>
+            <span class="badge status-partial">PARTIAL</span>
+            <span class="badge status-received">RECEIVED</span>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table erp-table mb-0">
+            <thead>
+                <tr>
+                    <th>PO ID</th>
+                    <th>Supplier</th>
+                    <th>Tax Type</th>
+                    <th class="text-end">Subtotal</th>
+                    <th class="text-end">Tax</th>
+                    <th class="text-end">Gross Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for po in pos %}
+                <tr>
+                    <td><span class="fw-semibold text-primary">{{ po.po_id }}</span></td>
+                    <td>{{ po.supplier_id }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ po.tax_type }}</span></td>
+                    <td class="text-end">₹{{ "%.2f"|format(po.subtotal|float) }}</td>
+                    <td class="text-end">₹{{ "%.2f"|format(po.tax_amount|float) }}</td>
+                    <td class="text-end fw-semibold">₹{{ "%.2f"|format(po.gross_total|float) }}</td>
+                    <td><span class="badge status-{{ po.status|lower }}">{{ po.status }}</span></td>
+                    <td class="text-muted small">{{ po.created_at.strftime('%d %b %Y') if po.created_at else '' }}</td>
+                    <td>
+                        <a href="{{ url_for('purchase_order.view_po', po_id=po.po_id) }}" class="btn btn-xs btn-outline-primary">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                        <a href="{{ url_for('purchase_order.download_pdf', po_id=po.po_id) }}" class="btn btn-xs btn-outline-danger">
+                            <i class="bi bi-file-pdf"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted py-5">
+                    <i class="bi bi-file-earmark-text fs-2 d-block mb-2 opacity-25"></i>No purchase orders yet.
+                    <a href="{{ url_for('purchase_order.create_po') }}">Create your first PO</a>
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

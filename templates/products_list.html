@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block page_title %}Product Master{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Products</li>{% endblock %}
+{% block page_actions %}
+<a href="{{ url_for('products.create_product') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Add Product
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="erp-card">
+    <div class="erp-card-header">
+        <h6 class="mb-0"><i class="bi bi-box-seam me-2"></i>Products ({{ products|length }})</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table erp-table mb-0">
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>UOM</th>
+                    <th class="text-end">Price</th>
+                    <th class="text-end">Min Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td><span class="badge bg-info text-dark">{{ p.product_id }}</span></td>
+                    <td class="fw-semibold">{{ p.name }}</td>
+                    <td class="text-muted">{{ p.description }}</td>
+                    <td>{{ p.uom }}</td>
+                    <td class="text-end">₹{{ "%.2f"|format(p.price|float) }}</td>
+                    <td class="text-end">{{ p.min_stock }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-5">
+                    <i class="bi bi-box-seam fs-2 d-block mb-2 opacity-25"></i>No products yet.
+                    <a href="{{ url_for('products.create_product') }}">Add your first product</a>
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

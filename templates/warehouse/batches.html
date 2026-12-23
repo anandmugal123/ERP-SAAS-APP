@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Batches{% endblock %}
+{% block page_title %}Batch / Lot Tracking{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('warehouse.list_warehouses') }}">Warehouse</a></li><li class="breadcrumb-item active">Batches</li>{% endblock %}
+{% block page_actions %}{% if has_permission('batch.create') %}<a href="{{ url_for('warehouse.create_batch') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>New Batch</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Batch ID</th><th>Product</th><th>Batch No</th><th>Warehouse</th><th>Mfg Date</th><th>Expiry Date</th><th class="text-end">Qty</th><th>Status</th></tr></thead>
+<tbody>{% for b in batches %}
+<tr>
+  <td><code>{{ b.batch_id }}</code></td>
+  <td class="text-muted small">{{ b.product_id }}</td>
+  <td class="fw-semibold">{{ b.batch_no }}</td>
+  <td class="text-muted small">{{ b.warehouse_id or '—' }}</td>
+  <td class="text-muted small">{{ b.manufacture_date or '—' }}</td>
+  <td class="{{ 'text-danger fw-semibold' if b.expiry_date and b.expiry_date < now[:10] else ('text-warning' if b.expiry_date else '') }}">{{ b.expiry_date or '—' }}</td>
+  <td class="text-end">{{ b.quantity }}</td>
+  <td><span class="badge bg-{{ 'success' if b.status=='Active' else 'secondary' }}-subtle text-{{ 'success' if b.status=='Active' else 'secondary' }}">{{ b.status }}</span></td>
+</tr>{% else %}<tr><td colspan="8" class="text-center text-muted py-5">No batches recorded</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

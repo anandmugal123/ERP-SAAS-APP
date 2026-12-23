@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}AP Aging{% endblock %}
+{% block page_title %}Accounts Payable Aging{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('ap.dashboard') }}">AP</a></li><li class="breadcrumb-item active">Aging</li>{% endblock %}
+{% block content %}
+{% for key, label, color in [('current','Current (Not Due)','success'),('1_30','1-30 Days Overdue','warning'),('31_60','31-60 Days','danger'),('61_90','61-90 Days','danger'),('90_plus','90+ Days','dark')] %}
+{% if buckets[key] %}
+<div class="erp-card mb-4"><div class="erp-card-header"><span class="text-{{ color }}"><i class="bi bi-calendar-x me-2"></i>{{ label }}</span><span class="badge bg-{{ color }}">{{ buckets[key]|length }}</span></div>
+<div class="table-responsive"><table class="table erp-table mb-0"><thead><tr><th>AP ID</th><th>Supplier</th><th>Invoice No</th><th>Due Date</th><th>Balance</th></tr></thead>
+<tbody>{% for i in buckets[key] %}<tr><td><code>{{ i.ap_id }}</code></td><td>{{ i.supplier_id }}</td><td>{{ i.invoice_no }}</td><td>{{ i.due_date }}</td><td class="fw-semibold text-{{ color }}">₹{{ "%.2f"|format(i.balance_due|float) }}</td></tr>{% endfor %}</tbody>
+<tfoot><tr><td colspan="4" class="text-end fw-bold">Total:</td><td class="fw-bold">₹{{ "%.2f"|format(buckets[key]|sum(attribute='balance_due')) }}</td></tr></tfoot>
+</table></div></div>
+{% endif %}{% endfor %}
+{% endblock %}

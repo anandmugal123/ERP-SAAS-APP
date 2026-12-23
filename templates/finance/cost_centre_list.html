@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Cost Centres{% endblock %}
+{% block page_title %}Cost & Profit Centres{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Cost Centres</li>{% endblock %}
+{% block page_actions %}{% if has_permission('gl.post') %}<a href="{{ url_for('fin.create_cost_centre') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Cost Centre</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table">
+      <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Department</th><th>Manager</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for cc in ccs %}
+        <tr>
+          <td><code>{{ cc.cc_id }}</code></td>
+          <td><strong>{{ cc.name }}</strong></td>
+          <td><span class="badge bg-{{ 'info' if cc.type=='Profit Centre' else 'secondary' }}-subtle text-{{ 'info' if cc.type=='Profit Centre' else 'secondary' }}">{{ cc.type }}</span></td>
+          <td>{{ cc.department }}</td>
+          <td>{{ cc.manager }}</td>
+          <td><span class="badge bg-{{ 'success' if cc.is_active else 'danger' }}-subtle text-{{ 'success' if cc.is_active else 'danger' }}">{{ 'Active' if cc.is_active else 'Inactive' }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No cost centres defined yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

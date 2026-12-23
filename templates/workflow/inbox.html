@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Approval Inbox{% endblock %}
+{% block page_title %}Approval Inbox{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Workflow</li>{% endblock %}
+{% block page_actions %}
+{% if has_permission('workflow.admin') %}
+<a href="{{ url_for('workflow.rule_list') }}" class="btn btn-sm btn-outline-primary">
+  <i class="bi bi-gear me-1"></i>Manage Rules
+</a>
+<a href="{{ url_for('workflow.all_requests') }}" class="btn btn-sm btn-outline-secondary">
+  <i class="bi bi-list-ul me-1"></i>All Requests
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+{# ── Pending Actions Banner ─────────────────────────────────── #}
+{% if pending %}
+<div class="alert alert-warning d-flex align-items-center gap-3 mb-4" style="border-radius:12px;border-left:4px solid #f59e0b">
+  <i class="bi bi-bell-fill fs-4 text-warning"></i>
+  <div>
+    <div class="fw-bold">You have {{ pending|length }} approval{{ 's' if pending|length != 1 }} waiting for your decision</div>
+    <div class="small text-muted">Review and take action below</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+
+  {# ── Pending My Action ─────────────────────────────────────── #}
+  <div class="col-12">
+    <div class="erp-card">
+      <div class="erp-card-header">
+        <span class="d-flex align-items-center gap-2">
+          <i class="bi bi-hourglass-split text-warning"></i>
+          <strong>Pending My Action</strong>
+          {% if pending %}
+          <span class="badge bg-warning text-dark rounded-pill">{{ pending|length }}</span>
+          {% endif %}
+        </span>
+      </div>
+      {% if pending %}
+      <div class="table-responsive">
+        <table class="table erp-table mb-0">
+          <thead><tr>
+            <th>Request ID</th><th>Document</th><th>ID</th>
+            <th>Rule</th><th>Current Level</th><th>Priority</th>
+            <th>Submitted</th><th>Amount</th><th></th>
+          </tr></thead>
+          <tbody>
+            {% for r in pending %}
+            <tr>
+              <td><span class="fw-semibold text-primary">{{ r.approval_id }}</span></td>
+              <td><span class="badge bg-secondary-subtle text-secondary">{{ r.doc_label }}</span></td>
+              <td><code>{{ r.document_id }}</code></td>
+              <td class="text-muted small">{{ r.rule_name }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-1">
+                  {% for lv in r.levels %}
+                  <div class="level-dot {% if lv.level < r.current_level %}done{% elif lv.level == r.current_level %}active{% else %}todo{% endif %}"
+                       title="{{ lv.label }}"></div>
+                  {% endfor %}
+                  <span class="ms-1 small text-muted">L{{ r.current_level }}/{{ r.total_levels }}</span>
+                </div>
+              </td>
+              <td><span class="badge bg-{{ r.priority_color }}-subtle text-{{ r.priority_color }} border border-{{ r.priority_color }}-subtle text-capitalize">{{ r.get('priority','normal') }}</span></td>
+              <td class="text-muted small">{{ r.created_at.strftime('%d %b %Y') if r.created_at else '' }}</td>
+              <td class="fw-semibold">
+                {% if r.document_snapshot.gross_total %}₹{{ "%.0f"|format(r.document_snapshot.gross_total|float) }}{% endif %}
+              </td>
+              <td>
+                <a href="{{ url_for('workflow.view_request', approval_id=r.approval_id) }}" class="btn btn-sm btn-warning">
+                  <i class="bi bi-check2-square me-1"></i>Review
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="p-5 text-center text-muted">
+        <i class="bi bi-check-circle d-block fs-1 mb-2 text-success opacity-50"></i>
+        <div class="fw-semibold">All caught up!</div>
+        <div class="small">No approvals waiting for your action.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── My Submitted Requests ─────────────────────────────────── #}
+  <div class="col-12">
+    <div class="erp-card">
+      <div class="erp-card-header">
+        <span class="d-flex align-items-center gap-2">
+          <i class="bi bi-send text-primary"></i>
+          <strong>My Submitted Requests</strong>
+        </span>
+      </div>
+      {% if my_submitted %}
+      <div class="table-responsive">
+        <table class="table erp-table mb-0">
+          <thead><tr>
+            <th>Request ID</th><th>Document</th><th>ID</th>
+            <th>Rule</th><th>Progress</th><th>Status</th>
+            <th>Submitted</th><th></th>
+          </tr></thead>
+          <tbody>
+            {% for r in my_submitted %}
+            <tr>
+              <td><span class="fw-semibold text-primary">{{ r.approval_id }}</span></td>
+              <td><span class="badge bg-secondary-subtle text-secondary">{{ r.doc_label }}</span></td>
+              <td><code>{{ r.document_id }}</code></td>
+              <td class="small text-muted">{{ r.rule_name }}</td>
+              <td>
+                <div class="progress" style="height:6px;width:80px;border-radius:99px">
+                  {% set done = r.levels | selectattr('status','in',['APPROVED']) | list | length %}
+                  <div class="progress-bar bg-{{ 'success' if r.status=='APPROVED' else 'warning' if r.status=='PENDING' else 'danger' }}"
+                       style="width:{{ (done / r.total_levels * 100)|int }}%"></div>
+                </div>
+                <div class="text-muted" style="font-size:10px;margin-top:2px">{{ done }}/{{ r.total_levels }} levels</div>
+              </td>
+              <td>
+                <span class="badge bg-{{ r.status_color }}-subtle text-{{ r.status_color }} border border-{{ r.status_color }}-subtle">
+                  <i class="bi bi-{% if r.status=='APPROVED' %}check-circle{% elif r.status=='REJECTED' %}x-circle{% elif r.status=='CANCELLED' %}dash-circle{% else %}clock{% endif %} me-1"></i>
+                  {{ r.status }}
+                </span>
+              </td>
+              <td class="text-muted small">{{ r.created_at.strftime('%d %b %Y') if r.created_at else '' }}</td>
+              <td>
+                <a href="{{ url_for('workflow.view_request', approval_id=r.approval_id) }}" class="btn btn-xs btn-outline-secondary">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="p-4 text-center text-muted small">
+        <i class="bi bi-inbox d-block fs-2 mb-1 opacity-25"></i>
+        No requests submitted yet.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.level-dot { width:12px;height:12px;border-radius:50%;border:2px solid #d1d5db;display:inline-block; }
+.level-dot.done   { background:#10b981;border-color:#10b981; }
+.level-dot.active { background:#f59e0b;border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2); }
+.level-dot.todo   { background:#fff; }
+</style>
+{% endblock %}

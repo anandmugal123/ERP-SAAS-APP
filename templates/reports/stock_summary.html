@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Stock Summary{% endblock %}
+{% block page_title %}Stock Summary Report{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}">Reports</a></li><li class="breadcrumb-item active">Stock</li>{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="fw-semibold">Total Stock Value: <span class="text-primary">₹{{ "%.2f"|format(total_value) }}</span></div>
+  {% set low = items | selectattr('low_stock') | list %}<div class="text-muted small">{{ low|length }} items below minimum stock</div>
+</div>
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Product ID</th><th>Name</th><th>Category</th><th class="text-end">Qty</th><th>UOM</th><th class="text-end">Unit Cost</th><th class="text-end">Value</th><th>Stock Alert</th></tr></thead>
+<tbody>{% for i in items %}<tr class="{{ 'table-warning' if i.low_stock }}">
+  <td><code>{{ i.product_id }}</code></td>
+  <td class="fw-semibold">{{ i.name }}</td>
+  <td class="text-muted small">{{ i.category }}</td>
+  <td class="text-end {{ 'text-danger fw-bold' if i.low_stock }}">{{ "%.2f"|format(i.quantity) }}</td>
+  <td class="text-muted small">{{ i.uom }}</td>
+  <td class="text-end">₹{{ "%.2f"|format(i.unit_cost) }}</td>
+  <td class="text-end fw-semibold">₹{{ "%.2f"|format(i.value) }}</td>
+  <td>{% if i.low_stock %}<span class="badge bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Low Stock</span>{% else %}<span class="badge bg-success-subtle text-success">OK</span>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="8" class="text-muted text-center py-5">No stock data</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

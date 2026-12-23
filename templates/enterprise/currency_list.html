@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Currency & Forex Rates{% endblock %}
+{% block page_title %}Currency & Forex Rates{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Currencies</li>{% endblock %}
+{% block page_actions %}{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead><tr><th>Code</th><th>Rate to INR</th><th>Last Updated</th></tr></thead>
+      <tbody>{% for c in currencies %}
+<tr><td><strong>{{ c.code }}</strong></td>
+<td>₹{{ "%.4f"|format(c.rate_to_inr|float) }}</td>
+<td class="text-muted small">{{ c.updated_at.strftime('%d %b %Y %H:%M') if c.updated_at else '—' }}</td>
+</tr>{% else %}
+<tr><td colspan="3" class="text-muted text-center py-4">No currencies configured</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

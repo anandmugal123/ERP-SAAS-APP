@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Add Bank Account{% endblock %}
+{% block page_title %}Add Bank Account{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('fin.bank_account_list') }}">Bank Accounts</a></li><li class="breadcrumb-item active">Add</li>{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="erp-card">
+  <div class="erp-card-header"><span>Bank Account Details</span></div>
+  <div class="p-4">
+    <form method="POST">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label fw-semibold">Account Nickname *</label><input type="text" name="name" class="form-control" required placeholder="e.g. HDFC Current Account"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Bank Name</label><input type="text" name="bank_name" class="form-control" placeholder="HDFC Bank"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Account Number</label><input type="text" name="account_no" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">IFSC Code</label><input type="text" name="ifsc" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Branch</label><input type="text" name="branch" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">GL Account</label>
+          <select name="gl_account" class="form-select">{% for a in coa %}<option value="{{ a.code }}" {{ 'selected' if a.code=='1000' }}>{{ a.code }} — {{ a.name }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Opening Balance (₹)</label><input type="number" name="opening_bal" class="form-control" step="0.01" value="0"></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary w-100 fw-bold">Save Bank Account</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}API Keys{% endblock %}
+{% block page_title %}API Key Management{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">API Keys</li>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="erp-card">
+      <div class="erp-card-header"><span><i class="bi bi-key me-2 text-primary"></i>Active API Keys</span></div>
+      <div class="table-responsive"><table class="table erp-table mb-0">
+        <thead><tr><th>Name</th><th>Key (masked)</th><th>Scopes</th><th>Last Used</th><th>Created</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for k in keys %}
+          <tr>
+            <td class="fw-semibold">{{ k.name }}</td>
+            <td><code class="small">{{ k.key_masked }}</code></td>
+            <td>{% for s in k.scopes %}<span class="badge bg-primary-subtle text-primary me-1">{{ s }}</span>{% endfor %}</td>
+            <td class="text-muted small">{{ k.last_used_str }}</td>
+            <td class="text-muted small">{{ k.created_at_str }}</td>
+            <td><span class="badge bg-{{ 'success' if k.is_active else 'secondary' }}-subtle text-{{ 'success' if k.is_active else 'secondary' }}">{{ 'Active' if k.is_active else 'Revoked' }}</span></td>
+            <td>{% if k.is_active %}
+              <form method="POST" action="{{ url_for('settings.revoke_api_key', key_id=k._id) }}" onsubmit="return confirm('Revoke this key?')">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-xs btn-outline-danger">Revoke</button>
+              </form>{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-muted text-center py-4">No API keys yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="erp-card"><div class="erp-card-header"><span><i class="bi bi-plus-circle me-2 text-success"></i>Create API Key</span></div>
+    <div class="p-4">
+      <form method="POST" action="{{ url_for('settings.create_api_key_route') }}">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3"><label class="form-label fw-semibold">Key Name *</label><input type="text" name="name" class="form-control" placeholder="e.g. Mobile App, Tally Integration" required></div>
+        <div class="mb-3"><label class="form-label fw-semibold d-block">Scopes *</label>
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="scopes" value="read" id="s1" checked><label class="form-check-label" for="s1">read — GET all data</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="scopes" value="write" id="s2"><label class="form-check-label" for="s2">write — POST/create records</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="scopes" value="admin" id="s3"><label class="form-check-label" for="s3">admin — full access</label></div>
+        </div>
+        <div class="alert alert-warning small py-2"><i class="bi bi-exclamation-triangle me-1"></i>The full key is shown <strong>once</strong> after creation. Copy it immediately.</div>
+        <button type="submit" class="btn btn-success w-100 fw-semibold"><i class="bi bi-key me-2"></i>Generate Key</button>
+      </form>
+    </div></div>
+
+    <div class="erp-card mt-4"><div class="erp-card-header"><span><i class="bi bi-code-slash me-2"></i>Usage Example</span></div>
+    <div class="p-3">
+      <div class="p-2 rounded" style="background:var(--bs-tertiary-bg);font-family:monospace;font-size:11px;line-height:1.6">
+        GET /api/v1/stock<br>
+        X-API-Key: erp_your_key_here<br><br>
+        GET /api/v1/dashboard/kpis<br>
+        X-API-Key: erp_your_key_here<br><br>
+        POST /api/v1/sales-orders<br>
+        X-API-Key: erp_your_key_here<br>
+        Content-Type: application/json
+      </div>
+      <a href="/api/v1/" class="btn btn-outline-primary btn-sm w-100 mt-3" target="_blank"><i class="bi bi-box-arrow-up-right me-1"></i>API Documentation</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

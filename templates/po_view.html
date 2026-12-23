@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}PO {{ po.po_id }}{% endblock %}
+{% block page_title %}Purchase Order {{ po.po_id }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('purchase_order.list_po') }}">Purchase Orders</a></li>
+<li class="breadcrumb-item active">{{ po.po_id }}</li>
+{% endblock %}
+{% block page_actions %}
+<span class="badge status-{{ po.status|lower }} fs-6 me-2">{{ po.status }}</span>
+{% set ap_color = {'PENDING':'warning','APPROVED':'success','REJECTED':'danger','CANCELLED':'secondary','NONE':''}.get(approval_status,'') %}
+{% if approval_status != 'NONE' %}
+<a href="{{ url_for('workflow.inbox') }}" class="badge bg-{{ ap_color }}-subtle text-{{ ap_color }} border border-{{ ap_color }}-subtle text-decoration-none fs-6 me-2 px-3 py-2">
+  <i class="bi bi-check2-square me-1"></i>Approval: {{ approval_status }}
+</a>
+{% endif %}
+{% if po.status in ['OPEN', 'PARTIAL'] and approval_status in ['APPROVED', 'NONE'] %}
+<a href="{{ url_for('inventory.goods_receipt', po_id=po.po_id) }}" class="btn btn-success btn-sm">
+    <i class="bi bi-box-arrow-in-down me-1"></i>Post Goods Receipt
+</a>
+{% elif approval_status == 'PENDING' %}
+<span class="btn btn-warning btn-sm disabled"><i class="bi bi-hourglass-split me-1"></i>Awaiting Approval</span>
+{% elif approval_status == 'REJECTED' %}
+<span class="btn btn-danger btn-sm disabled"><i class="bi bi-x-circle me-1"></i>Approval Rejected</span>
+{% endif %}
+<a href="{{ url_for('purchase_order.download_pdf', po_id=po.po_id) }}" class="btn btn-danger btn-sm">
+    <i class="bi bi-file-pdf me-1"></i>Download PDF
+</a>
+<button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+    <i class="bi bi-printer me-1"></i>Print
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 print-area">
+    <!-- Company & Supplier -->
+    <div class="col-md-6">
+        <div class="erp-card h-100">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-building me-2"></i>Company</h6>
+            </div>
+            <div class="p-3">
+                <div class="fw-bold fs-5 text-primary">{{ company.get('name', 'N/A') }}</div>
+                <div class="text-muted small">{{ company.get('address', '') }}</div>
+                <div class="small mt-1">GSTIN: <code>{{ company.get('gstin', '') }}</code></div>
+                <div class="small">{{ company.get('email', '') }} | {{ company.get('phone', '') }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="erp-card h-100">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-truck me-2"></i>Supplier</h6>
+            </div>
+            <div class="p-3">
+                <div class="fw-bold fs-5">{{ supplier.get('name', 'N/A') }}</div>
+                <div class="text-muted small">{{ supplier.get('address', '') }}</div>
+                <div class="small mt-1">GSTIN: <code>{{ supplier.get('gst_number', '') }}</code></div>
+                <div class="small">{{ supplier.get('email', '') }} | {{ supplier.get('mobile', '') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PO Info -->
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>PO Details</h6>
+            </div>
+            <div class="p-3">
+                <div class="row g-3">
+                    <div class="col-sm-3"><small class="text-muted">PO Number</small><div class="fw-semibold">{{ po.po_id }}</div></div>
+                    <div class="col-sm-3"><small class="text-muted">Date</small><div class="fw-semibold">{{ po.created_at.strftime('%d %b %Y') if po.created_at else 'N/A' }}</div></div>
+                    <div class="col-sm-3"><small class="text-muted">Tax Type</small><div class="fw-semibold">{{ po.get('tax_type', 'N/A') }}</div></div>
+                    <div class="col-sm-3"><small class="text-muted">Tax Rate</small><div class="fw-semibold">{{ po.get('tax_rate', 0) }}%</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Line Items -->
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-list-ul me-2"></i>Line Items</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table erp-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product ID</th>
+                            <th>Description</th>
+                            <th>UOM</th>
+                            <th class="text-end">Ordered Qty</th>
+                            <th class="text-end">Received Qty</th>
+                            <th class="text-end">Pending Qty</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Line Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in po.get('line_items', []) %}
+                        {% set pending = item.get('quantity', 0)|float - item.get('received_qty', 0)|float %}
+                        <tr>
+                            <td>{{ item.get('line_no', '') }}</td>
+                            <td><span class="badge bg-info text-dark">{{ item.get('product_id', '') }}</span></td>
+                            <td>{{ item.get('description', '') }}</td>
+                            <td>{{ item.get('uom', '') }}</td>
+                            <td class="text-end">{{ "%.2f"|format(item.get('quantity', 0)|float) }}</td>
+                            <td class="text-end text-success">{{ "%.2f"|format(item.get('received_qty', 0)|float) }}</td>
+                            <td class="text-end {% if pending > 0 %}text-warning fw-semibold{% endif %}">{{ "%.2f"|format(pending) }}</td>
+                            <td class="text-end">₹{{ "%.2f"|format(item.get('unit_price', 0)|float) }}</td>
+                            <td class="text-end fw-semibold">₹{{ "%.2f"|format((item.get('quantity', 0)|float) * (item.get('unit_price', 0)|float)) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="8" class="text-end fw-semibold">Subtotal:</td>
+                            <td class="text-end fw-semibold">₹{{ "%.2f"|format(po.get('subtotal', 0)|float) }}</td>
+                        </tr>
+                        {% if po.get('tax_type') == 'CGST/SGST' %}
+                        <tr>
+                            <td colspan="8" class="text-end text-muted">CGST ({{ po.get('tax_rate', 0)|float / 2 }}%):</td>
+                            <td class="text-end text-muted">₹{{ "%.2f"|format(po.get('tax_amount', 0)|float / 2) }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="8" class="text-end text-muted">SGST ({{ po.get('tax_rate', 0)|float / 2 }}%):</td>
+                            <td class="text-end text-muted">₹{{ "%.2f"|format(po.get('tax_amount', 0)|float / 2) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-end text-muted">IGST ({{ po.get('tax_rate', 0) }}%):</td>
+                            <td class="text-end text-muted">₹{{ "%.2f"|format(po.get('tax_amount', 0)|float) }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr class="table-primary">
+                            <td colspan="8" class="text-end fw-bold fs-6">Gross Total:</td>
+                            <td class="text-end fw-bold fs-6 text-primary">₹{{ "%.2f"|format(po.get('gross_total', 0)|float) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if po.get('notes') %}
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="p-3"><strong>Notes:</strong> {{ po.notes }}</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Approval Workflow Status -->
+    {% if approval_reqs %}
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-check2-square me-2 text-warning"></i>Approval Workflow</h6>
+                <a href="{{ url_for('workflow.inbox') }}" class="btn btn-xs btn-outline-warning">View in Workflow</a>
+            </div>
+            <div class="p-3">
+                {% for req in approval_reqs %}
+                <div class="d-flex align-items-center gap-3 mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                    <div>
+                        <div class="fw-semibold small">{{ req.rule_name }}</div>
+                        <div class="text-muted" style="font-size:11px">{{ req.approval_id }}</div>
+                    </div>
+                    <div class="d-flex gap-1 ms-2">
+                        {% for lv in req.levels %}
+                        <div class="d-flex align-items-center gap-1">
+                            <div style="width:10px;height:10px;border-radius:50%;background:
+                                {% if lv.status=='APPROVED' %}#10b981{% elif lv.status=='REJECTED' %}#ef4444
+                                {% elif lv.level==req.current_level and req.status=='PENDING' %}#f59e0b
+                                {% else %}#d1d5db{% endif %}"></div>
+                            <span style="font-size:10px;color:var(--bs-secondary-color)">{{ lv.label }}</span>
+                            {% if not loop.last %}<i class="bi bi-chevron-right text-muted" style="font-size:9px"></i>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="ms-auto">
+                        {% set sc = {'PENDING':'warning','APPROVED':'success','REJECTED':'danger','CANCELLED':'secondary'}.get(req.status,'secondary') %}
+                        <span class="badge bg-{{ sc }}-subtle text-{{ sc }} border border-{{ sc }}-subtle">{{ req.status }}</span>
+                    </div>
+                    <a href="{{ url_for('workflow.view_request', approval_id=req.approval_id) }}" class="btn btn-xs btn-outline-secondary">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Signature Block -->
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="p-4">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="border-top pt-3 mt-5">Prepared By</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border-top pt-3 mt-5">Approved By</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border-top pt-3 mt-5">
+                            Authorized Signatory<br>
+                            <small class="text-muted">{{ company.get('authorized_signatory', '') }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

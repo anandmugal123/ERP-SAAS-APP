@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Goods Issue{% endblock %}
+{% block page_title %}Goods Issue{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Goods Issue</li>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-box-arrow-up me-2"></i>Issue Stock</h6>
+            </div>
+            <div class="p-4">
+                <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Product <span class="text-danger">*</span></label>
+                        <select name="product_id" class="form-select" required>
+                            <option value="">Select Product</option>
+                            {% for p in products %}
+                            <option value="{{ p.product_id }}"
+                                {% if p.available_stock <= 0 %}disabled{% endif %}>
+                                {{ p.product_id }} - {{ p.name }}
+                                (Available: {{ "%.2f"|format(p.available_stock|float) }} {{ p.uom }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Quantity <span class="text-danger">*</span></label>
+                        <input type="number" name="quantity" class="form-control" min="0.001" step="any" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Reason / Notes</label>
+                        <input type="text" name="reason" class="form-control" placeholder="e.g. Production, Sales Order...">
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-box-arrow-up me-2"></i>Post Goods Issue
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent GI Transactions</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table erp-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Product</th>
+                            <th class="text-end">Qty</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td class="text-muted small">{{ t.timestamp.strftime('%d %b %Y %H:%M') if t.timestamp else '' }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ t.get('product_name', '') }}</div>
+                                <small class="text-muted">{{ t.get('product_id', '') }}</small>
+                            </td>
+                            <td class="text-end fw-semibold text-danger">-{{ "%.2f"|format(t.get('quantity', 0)|float) }}</td>
+                            <td class="text-muted small">{{ t.get('notes', '') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No GI transactions yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

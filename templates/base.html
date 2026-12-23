@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ERP{% endblock %} | ERP Suite</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="navbar erp-topbar sticky-top px-0">
+  <div class="container-fluid px-3 gap-2">
+    <a class="navbar-brand d-flex align-items-center gap-2 me-3" href="{{ url_for('index') }}">
+      <div class="brand-icon"><i class="bi bi-boxes"></i></div>
+      <div>
+        <div class="brand-name">ERP Suite</div>
+        <div class="brand-sub">Enterprise Resource Planning</div>
+      </div>
+    </a>
+    <div class="flex-grow-1"></div>
+    <span class="text-muted small d-none d-md-inline"><i class="bi bi-calendar3 me-1"></i><span id="currentDate"></span></span>
+    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="themeToggle">
+      <i class="bi bi-moon-stars-fill me-1" id="themeIcon"></i><span class="d-none d-lg-inline" id="themeLabel">Dark</span>
+    </button>
+    <div class="vr opacity-25 d-none d-md-block"></div>
+    {% if has_permission('workflow.view') and pending_approvals > 0 %}
+    <a href="{{ url_for('workflow.inbox') }}" class="btn btn-sm btn-warning position-relative" title="Pending approvals">
+      <i class="bi bi-check2-square"></i>
+      <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:9px">{{ pending_approvals }}</span>
+    </a>
+    {% endif %}
+    {% if unread_notifs > 0 %}
+    <a href="{{ url_for('notify.notification_list') }}" class="btn btn-sm btn-outline-secondary position-relative" title="Notifications">
+      <i class="bi bi-bell-fill text-warning"></i>
+      <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:9px">{{ unread_notifs }}</span>
+    </a>
+    {% endif %}
+    {% if current_user %}
+    <div class="dropdown">
+      <button class="btn erp-user-btn d-flex align-items-center gap-2 dropdown-toggle" data-bs-toggle="dropdown">
+        <div class="topbar-avatar">{{ current_user.username[0]|upper }}</div>
+        <div class="d-none d-md-block text-start lh-1">
+          <div style="font-size:13px;font-weight:600">{{ current_user.full_name.split()[0] if current_user.full_name else current_user.username }}</div>
+          <div class="text-muted" style="font-size:10px">{{ current_user.role|capitalize }}</div>
+        </div>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2" style="border-radius:14px;min-width:200px;padding:8px">
+        <li><div class="px-3 py-2 mb-1"><div class="fw-bold" style="font-size:13px">{{ current_user.full_name or current_user.username }}</div><div class="text-muted" style="font-size:11px">@{{ current_user.username }}</div></div></li>
+        <li><hr class="dropdown-divider my-1"></li>
+        <li><a class="dropdown-item d-flex align-items-center gap-2 rounded-2" href="{{ url_for('auth.profile') }}" style="padding:8px 12px;font-size:13.5px"><i class="bi bi-person-circle text-primary"></i>My Profile</a></li>
+        {% if is_admin %}
+        <li><a class="dropdown-item d-flex align-items-center gap-2 rounded-2" href="{{ url_for('auth.user_list') }}" style="padding:8px 12px;font-size:13.5px"><i class="bi bi-people text-warning"></i>User Management</a></li>
+        <li><a class="dropdown-item d-flex align-items-center gap-2 rounded-2" href="{{ url_for('auth.mail_settings') }}" style="padding:8px 12px;font-size:13.5px"><i class="bi bi-envelope-gear text-info"></i>Mail Settings</a></li>
+        {% endif %}
+        <li><hr class="dropdown-divider my-1"></li>
+        <li><a class="dropdown-item d-flex align-items-center gap-2 rounded-2 text-danger" href="{{ url_for('auth.logout') }}" style="padding:8px 12px;font-size:13.5px"><i class="bi bi-box-arrow-right"></i>Sign Out</a></li>
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="d-flex">
+
+<!-- SIDEBAR -->
+<nav class="erp-sidebar d-none d-lg-flex flex-column" id="sidebar">
+  {% set ep = request.endpoint %}
+
+  <div class="sidebar-section-label">Overview</div>
+  <a href="{{ url_for('index') }}" class="sidebar-link {% if ep=='index' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+
+  {% if has_permission('company.view') or has_permission('suppliers.view') or has_permission('products.view') or has_permission('customers.view') %}
+  <div class="sidebar-section-label mt-2">Master Data</div>
+  {% if has_permission('company.view') %}<a href="{{ url_for('inventory.company') }}" class="sidebar-link {% if ep=='inventory.company' %}active{% endif %}"><i class="bi bi-building"></i>Company</a>{% endif %}
+  {% if has_permission('suppliers.view') %}<a href="{{ url_for('suppliers.list_suppliers') }}" class="sidebar-link {% if 'suppliers' in ep %}active{% endif %}"><i class="bi bi-truck"></i>Suppliers</a>{% endif %}
+  {% if has_permission('customers.view') %}<a href="{{ url_for('customers.list_customers') }}" class="sidebar-link {% if 'customers' in ep %}active{% endif %}"><i class="bi bi-people"></i>Customers</a>{% endif %}
+  {% if has_permission('products.view') %}<a href="{{ url_for('products.list_products') }}" class="sidebar-link {% if 'products' in ep %}active{% endif %}"><i class="bi bi-box-seam"></i>Products</a>{% endif %}
+  {% endif %}
+
+  {% if has_permission('po.view') or has_permission('so.view') %}
+  <div class="sidebar-section-label mt-2">Procurement</div>
+  {% if has_permission('po.view') %}<a href="{{ url_for('purchase_order.list_po') }}" class="sidebar-link {% if 'purchase_order' in ep %}active{% endif %}"><i class="bi bi-file-earmark-text"></i>Purchase Orders</a>{% endif %}
+  {% if has_permission('ap.view') %}<a href="{{ url_for('ap.dashboard') }}" class="sidebar-link {% if ep and 'ap.' in ep %}active{% endif %}"><i class="bi bi-receipt"></i>Accounts Payable</a>{% endif %}
+  {% endif %}
+
+  {% if has_permission('so.view') or has_permission('invoice.view') %}
+  <div class="sidebar-section-label mt-2">Sales</div>
+  {% if has_permission('so.view') %}<a href="{{ url_for('sales.list_so') }}" class="sidebar-link {% if ep and 'sales.' in ep and 'invoice' not in ep %}active{% endif %}"><i class="bi bi-cart3"></i>Sales Orders</a>{% endif %}
+  {% if has_permission('invoice.view') %}<a href="{{ url_for('sales.list_invoices') }}" class="sidebar-link {% if ep=='sales.list_invoices' or ep=='sales.view_invoice' %}active{% endif %}"><i class="bi bi-file-earmark-invoice"></i>Sales Invoices</a>{% endif %}
+  {% if has_permission('invoice.create') %}<a href="{{ url_for('docs.proforma_list') }}" class="sidebar-link {% if ep and 'docs.proforma' in (ep or '') %}active{% endif %}"><i class="bi bi-file-earmark-ruled"></i>Proforma Invoices</a>{% endif %}
+  {% if has_permission('invoice.create') %}<a href="{{ url_for('docs.credit_note_list') }}" class="sidebar-link {% if ep and 'docs.credit' in (ep or '') %}active{% endif %}"><i class="bi bi-file-earmark-minus"></i>Credit Notes</a>{% endif %}
+  {% if has_permission('ap.create') %}<a href="{{ url_for('docs.debit_note_list') }}" class="sidebar-link {% if ep and 'docs.debit' in (ep or '') %}active{% endif %}"><i class="bi bi-file-earmark-plus"></i>Debit Notes</a>{% endif %}
+  {% endif %}
+
+  {% if has_permission('gr.view') or has_permission('stock.view') %}
+  <div class="sidebar-section-label mt-2">Inventory</div>
+  {% if has_permission('gr.view') %}<a href="{{ url_for('inventory.goods_receipt') }}" class="sidebar-link {% if ep=='inventory.goods_receipt' %}active{% endif %}"><i class="bi bi-box-arrow-in-down"></i>Goods Receipt</a>{% endif %}
+  {% if has_permission('gi.view') %}<a href="{{ url_for('inventory.goods_issue') }}" class="sidebar-link {% if ep=='inventory.goods_issue' %}active{% endif %}"><i class="bi bi-box-arrow-up"></i>Goods Issue</a>{% endif %}
+  {% if has_permission('stock.view') %}<a href="{{ url_for('inventory.stock_overview') }}" class="sidebar-link {% if ep=='inventory.stock_overview' %}active{% endif %}"><i class="bi bi-bar-chart-line"></i>Stock Overview</a>{% endif %}
+  {% if has_permission('warehouse.view') %}<a href="{{ url_for('warehouse.list_warehouses') }}" class="sidebar-link {% if ep and 'warehouse.' in ep %}active{% endif %}"><i class="bi bi-building-gear"></i>Warehouses</a>{% endif %}
+  {% if has_permission('batch.view') %}<a href="{{ url_for('warehouse.list_batches') }}" class="sidebar-link {% if ep=='warehouse.list_batches' %}active{% endif %}"><i class="bi bi-collection"></i>Batches/Lots</a>{% endif %}
+  {% endif %}
+
+  {% if has_permission('gl.view') %}
+  <div class="sidebar-section-label mt-2">Finance</div>
+  <a href="{{ url_for('gl.journal') }}" class="sidebar-link {% if ep and 'gl.' in ep and ep!='gl.trial_balance' and ep!='gl.profit_loss' %}active{% endif %}"><i class="bi bi-journal-text"></i>General Ledger</a>
+  <a href="{{ url_for('gl.trial_balance') }}" class="sidebar-link {% if ep=='gl.trial_balance' %}active{% endif %}"><i class="bi bi-card-list"></i>Trial Balance</a>
+  <a href="{{ url_for('fin.balance_sheet') }}" class="sidebar-link {% if ep=='fin.balance_sheet' %}active{% endif %}"><i class="bi bi-building"></i>Balance Sheet</a>
+  <a href="{{ url_for('fin.cash_flow') }}" class="sidebar-link {% if ep=='fin.cash_flow' %}active{% endif %}"><i class="bi bi-cash-stack"></i>Cash Flow</a>
+  <a href="{{ url_for('fin.budget_list') }}" class="sidebar-link {% if ep and 'fin.budget' in (ep or '') %}active{% endif %}"><i class="bi bi-pie-chart"></i>Budgets</a>
+  <a href="{{ url_for('fin.bank_account_list') }}" class="sidebar-link {% if ep and 'fin.bank' in (ep or '') or 'fin.recon' in (ep or '') %}active{% endif %}"><i class="bi bi-bank"></i>Bank Reconciliation</a>
+  <a href="{{ url_for('gl.profit_loss') }}" class="sidebar-link {% if ep=='gl.profit_loss' %}active{% endif %}"><i class="bi bi-graph-up-arrow"></i>P&L Statement</a>
+  {% if has_permission('gst.view') %}<a href="{{ url_for('gst.dashboard') }}" class="sidebar-link {% if ep and 'gst.' in ep %}active{% endif %}"><i class="bi bi-percent"></i>GST</a>{% endif %}
+  {% if has_permission('gst.view') %}<a href="{{ url_for('compliance.gstr3b') }}" class="sidebar-link {% if ep=='compliance.gstr3b' %}active{% endif %}"><i class="bi bi-file-earmark-text"></i>GSTR-3B</a>{% endif %}
+  {% if has_permission('gst.file') %}<a href="{{ url_for('compliance.einvoice_list') }}" class="sidebar-link {% if ep and 'compliance.einvoice' in (ep or '') %}active{% endif %}"><i class="bi bi-qr-code"></i>e-Invoice (IRN)</a>{% endif %}
+  {% if has_permission('gst.file') %}<a href="{{ url_for('compliance.eway_list') }}" class="sidebar-link {% if ep and 'compliance.eway' in (ep or '') %}active{% endif %}"><i class="bi bi-truck"></i>e-Way Bills</a>{% endif %}
+  {% if has_permission('gl.view') %}<a href="{{ url_for('compliance.tds_list') }}" class="sidebar-link {% if ep=='compliance.tds_list' %}active{% endif %}"><i class="bi bi-receipt-cutoff"></i>TDS Returns</a>{% endif %}
+  {% endif %}
+
+  {% if has_permission('assets.view') %}
+  <div class="sidebar-section-label mt-2">Fixed Assets</div>
+  <a href="{{ url_for('assets.list_assets') }}" class="sidebar-link {% if ep and 'assets.' in ep %}active{% endif %}"><i class="bi bi-laptop"></i>Asset Register</a>
+  {% endif %}
+
+  {% if has_permission('hr.view') %}
+  <div class="sidebar-section-label mt-2">HR & Payroll</div>
+  <a href="{{ url_for('hr.list_employees') }}" class="sidebar-link {% if ep and 'hr.' in ep and 'payroll' not in ep %}active{% endif %}"><i class="bi bi-person-badge"></i>Employees</a>
+  {% if has_permission('payroll.view') %}<a href="{{ url_for('hr.payroll_list') }}" class="sidebar-link {% if ep and 'payroll' in ep %}active{% endif %}"><i class="bi bi-cash-stack"></i>Payroll</a>{% endif %}
+  {% endif %}
+
+  {% if has_permission('workflow.view') %}
+  <div class="sidebar-section-label mt-2">Workflow</div>
+  <a href="{{ url_for('workflow.inbox') }}" class="sidebar-link {% if ep and 'workflow.' in ep and ep not in ['workflow.rule_list','workflow.create_rule','workflow.edit_rule','workflow.all_requests'] %}active{% endif %}">
+    <i class="bi bi-check2-square"></i>Approval Inbox
+    {% if pending_approvals > 0 %}<span class="ms-auto badge rounded-pill" style="background:#f59e0b;color:#000;font-size:10px">{{ pending_approvals }}</span>{% endif %}
+  </a>
+  {% if has_permission('workflow.admin') %}
+  <a href="{{ url_for('workflow.rule_list') }}" class="sidebar-link {% if ep in ['workflow.rule_list','workflow.create_rule','workflow.edit_rule'] %}active{% endif %}"><i class="bi bi-diagram-3"></i>Workflow Rules</a>
+  {% endif %}
+  {% endif %}
+
+  {% if has_permission('reports.view') %}
+  <div class="sidebar-section-label mt-2">Reports</div>
+  <a href="{{ url_for('reports.index') }}" class="sidebar-link {% if ep and 'reports.' in ep %}active{% endif %}"><i class="bi bi-bar-chart"></i>Reports</a>
+  {% endif %}
+
+  {% if has_permission('workflow.view') %}
+  <div class="sidebar-section-label mt-2">Notifications</div>
+  <a href="{{ url_for('notify.notification_list') }}" class="sidebar-link {% if ep and 'notify.' in ep %}active{% endif %}">
+    <i class="bi bi-bell"></i>Notifications
+    {% if unread_notifs > 0 %}<span class="ms-auto badge rounded-pill bg-danger text-white" style="font-size:10px">{{ unread_notifs }}</span>{% endif %}
+  </a>
+  {% endif %}
+
+  {% if is_admin %}
+  <div class="sidebar-section-label mt-2">Administration</div>
+  <a href="{{ url_for('auth.user_list') }}" class="sidebar-link {% if ep in ['auth.user_list','auth.create_user','auth.edit_user'] %}active{% endif %}"><i class="bi bi-shield-check"></i>User Management</a>
+  <a href="{{ url_for('auth.mail_settings') }}" class="sidebar-link {% if ep=='auth.mail_settings' %}active{% endif %}"><i class="bi bi-envelope-gear"></i>Mail Settings</a>
+  <a href="{{ url_for('settings.api_keys') }}" class="sidebar-link {% if ep and 'settings.' in ep %}active{% endif %}"><i class="bi bi-key"></i>API Keys</a>
+  <a href="{{ url_for('tenant.settings') }}" class="sidebar-link {% if ep=='tenant.settings' %}active{% endif %}"><i class="bi bi-building"></i>Organisation</a>
+  <a href="{{ url_for('billing.dashboard') }}" class="sidebar-link {% if ep and 'billing.' in ep %}active{% endif %}"><i class="bi bi-credit-card"></i>Billing & Plan
+  </a>
+  {% endif %}
+
+  <div class="mt-auto pt-3">
+    {% if current_user %}
+    <div class="sidebar-role-badge">
+      <div class="role-dot bg-{{ {'admin':'danger','procurement':'primary','warehouse':'success','viewer':'secondary'}.get(current_user.role,'secondary') }}"></div>
+      <div><div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.7)">{{ current_user.full_name or current_user.username }}</div><div style="font-size:10px;color:rgba(255,255,255,.4)">{{ current_user.role|capitalize }}</div></div>
+      <a href="{{ url_for('auth.profile') }}" class="ms-auto text-muted" style="font-size:13px"><i class="bi bi-gear"></i></a>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="erp-main flex-grow-1">
+  <div class="erp-page-header">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <h4 class="page-title mb-0">{% block page_title %}Dashboard{% endblock %}</h4>
+        <nav aria-label="breadcrumb" class="mt-1">
+          <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
+            {% block breadcrumb %}{% endblock %}
+          </ol>
+        </nav>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">{% block page_actions %}{% endblock %}</div>
+    </div>
+  </div>
+  <div class="erp-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show erp-alert" role="alert">
+        <i class="bi bi-{% if cat=='success' %}check-circle-fill{% elif cat=='danger' %}x-circle-fill{% elif cat=='warning' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %} me-2"></i>
+        {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Auto-inject CSRF token into all forms
+  const _csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form').forEach(form => {
+      if (form.method.toLowerCase() === 'post' && !form.querySelector('[name="_csrf_token"]')) {
+        const inp = document.createElement('input');
+        inp.type = 'hidden'; inp.name = '_csrf_token'; inp.value = _csrfToken;
+        form.appendChild(inp);
+      }
+    });
+  });
+  // Add CSRF to fetch/XHR requests
+  const _origFetch = window.fetch;
+  window.fetch = (url, opts={}) => {
+    if (opts.method && opts.method.toUpperCase() !== 'GET') {
+      opts.headers = { 'X-CSRF-Token': _csrfToken, ...( opts.headers || {} ) };
+    }
+    return _origFetch(url, opts);
+  };
+</script>
+<script>
+  document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+  const html = document.documentElement;
+  const saved = localStorage.getItem('erpTheme') || 'light';
+  applyTheme(saved);
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = html.getAttribute('data-bs-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next); localStorage.setItem('erpTheme', next);
+  });
+  function applyTheme(t) {
+    html.setAttribute('data-bs-theme', t);
+    document.getElementById('themeIcon').className = t==='dark' ? 'bi bi-sun-fill me-1' : 'bi bi-moon-stars-fill me-1';
+    const lbl = document.getElementById('themeLabel');
+    if(lbl) lbl.textContent = t==='dark' ? 'Light' : 'Dark';
+  }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

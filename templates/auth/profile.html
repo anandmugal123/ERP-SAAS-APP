@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Profile</li>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-person-circle me-2"></i>Account Details</h6>
+                <span class="badge bg-{{ user.role_color }}">{{ user.role_label }}</span>
+            </div>
+            <div class="p-4">
+                <div class="text-center mb-4">
+                    <div class="profile-avatar mx-auto bg-{{ user.role_color }}-subtle text-{{ user.role_color }}">
+                        {{ user.username[0]|upper }}
+                    </div>
+                    <h5 class="mt-3 mb-0">{{ user.get('full_name', user.username) }}</h5>
+                    <p class="text-muted small">@{{ user.username }}</p>
+                </div>
+                <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" name="full_name" class="form-control" value="{{ user.get('full_name','') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control" value="{{ user.get('email','') }}">
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Current Password</label>
+                        <input type="password" name="old_password" class="form-control" placeholder="Required to change password">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">New Password <small class="text-muted">(leave blank to keep)</small></label>
+                        <input type="password" name="new_password" class="form-control" minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-floppy me-2"></i>Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-shield-check me-2"></i>My Permissions</h6>
+            </div>
+            <div class="p-4">
+                {% set perm_groups = {
+                    'Company': ['company.view', 'company.edit'],
+                    'Suppliers': ['suppliers.view', 'suppliers.create'],
+                    'Products': ['products.view', 'products.create'],
+                    'Purchase Orders': ['po.view', 'po.create', 'po.pdf'],
+                    'Goods Receipt': ['gr.view', 'gr.post', 'gr.history'],
+                    'Goods Issue': ['gi.view', 'gi.post'],
+                    'Stock': ['stock.view'],
+                    'User Management': ['users.view', 'users.create', 'users.edit', 'users.delete'],
+                } %}
+                {% for group, perms in perm_groups.items() %}
+                <div class="mb-3">
+                    <div class="fw-semibold text-uppercase small mb-2" style="letter-spacing:.5px">{{ group }}</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for perm in perms %}
+                        <span class="badge {% if perm in user.get('permissions', []) %}bg-success{% else %}bg-light text-muted border{% endif %}" style="font-size:12px;padding:6px 10px">
+                            <i class="bi bi-{% if perm in user.get('permissions', []) %}check-circle{% else %}x-circle{% endif %} me-1"></i>
+                            {{ perm }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if not loop.last %}<hr class="my-2">{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2FA Security Card -->
+<div class="row mt-4">
+  <div class="col-md-6">
+    <div class="erp-card">
+      <div class="erp-card-header"><span><i class="bi bi-shield-lock me-2 text-success"></i>Two-Factor Authentication</span></div>
+      <div class="p-4">
+        {% if current_user and current_user.get('totp_enabled') %}
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-shield-check"></i></div>
+          <div><div class="fw-semibold text-success">2FA is enabled</div><div class="text-muted small">Your account is protected with a one-time code.</div></div>
+        </div>
+        <form method="POST" action="{{ url_for('oauth.disable_2fa') }}">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Disable two-factor authentication?')">Disable 2FA</button>
+        </form>
+        {% else %}
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-shield-exclamation"></i></div>
+          <div><div class="fw-semibold">2FA is not enabled</div><div class="text-muted small">Add an extra layer of security to your account.</div></div>
+        </div>
+        <a href="{{ url_for('oauth.setup_2fa') }}" class="btn btn-success btn-sm"><i class="bi bi-shield-plus me-1"></i>Enable 2FA</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="erp-card">
+      <div class="erp-card-header"><span><i class="bi bi-key me-2 text-primary"></i>Login Methods</span></div>
+      <div class="p-3">
+        {% if current_user %}
+        <div class="d-flex align-items-center gap-2 py-2 border-bottom">
+          <i class="bi bi-person-fill text-primary"></i><span class="small">Password login</span>
+          <span class="badge bg-success-subtle text-success ms-auto">Active</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 py-2 border-bottom">
+          <svg width="14" height="14" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          <span class="small">Google SSO</span>
+          <a href="{{ url_for('oauth.google_login') }}" class="ms-auto btn btn-xs btn-outline-secondary">Connect</a>
+        </div>
+        <div class="d-flex align-items-center gap-2 py-2">
+          <svg width="14" height="14" viewBox="0 0 23 23"><path fill="#f25022" d="M0 0h11v11H0z"/><path fill="#00a4ef" d="M12 0h11v11H12z"/><path fill="#7fba00" d="M0 12h11v11H0z"/><path fill="#ffb900" d="M12 12h11v11H12z"/></svg>
+          <span class="small">Microsoft SSO</span>
+          <a href="{{ url_for('oauth.microsoft_login') }}" class="ms-auto btn btn-xs btn-outline-secondary">Connect</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.profile-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 800;
+}
+</style>
+{% endblock %}

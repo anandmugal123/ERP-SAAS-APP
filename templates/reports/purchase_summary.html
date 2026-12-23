@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Purchase Summary{% endblock %}
+{% block page_title %}Purchase Summary{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}">Reports</a></li><li class="breadcrumb-item active">Purchases</li>{% endblock %}
+{% block content %}
+<form class="d-flex gap-2 mb-4 align-items-center flex-wrap">
+  <label class="small fw-semibold">From:</label><input type="date" name="from" class="form-control" style="width:auto" value="{{ from_date }}">
+  <label class="small fw-semibold">To:</label><input type="date" name="to" class="form-control" style="width:auto" value="{{ to_date }}">
+  <button class="btn btn-primary btn-sm">Apply</button>
+  <a href="{{ url_for('reports.purchase_summary') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+  <span class="ms-auto fw-semibold">Total: <span class="text-primary">₹{{ "%.2f"|format(total) }}</span></span>
+</form>
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>PO ID</th><th>Supplier</th><th>Date</th><th>Tax</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+<tbody>{% for p in pos %}<tr>
+  <td><a href="{{ url_for('purchase_order.view_po', po_id=p.po_id) }}">{{ p.po_id }}</a></td>
+  <td>{{ p.supplier_id }}</td>
+  <td class="text-muted small">{{ p.created_at.strftime('%d %b %Y') if p.created_at else '' }}</td>
+  <td class="text-muted small">{{ p.tax_type }} {{ p.tax_rate }}%</td>
+  <td class="text-end fw-semibold">₹{{ "%.2f"|format(p.gross_total|float) }}</td>
+  <td><span class="badge bg-primary-subtle text-primary">{{ p.status }}</span></td>
+</tr>{% else %}<tr><td colspan="6" class="text-muted text-center py-5">No purchase orders found</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

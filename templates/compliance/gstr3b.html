@@ -1,0 +1,29 @@
+{%extends"base.html"%}{%block title%}GSTR-3B{%endblock%}{%block page_title%}GSTR-3B — Auto Computation{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">GSTR-3B</li>{%endblock%}
+{%block page_actions%}
+<form method="GET" class="d-flex gap-2"><input type="month" name="month" value="{{month}}" class="form-control form-control-sm" style="width:160px"><button class="btn btn-primary btn-sm">Compute</button></form>
+{%endblock%}
+{%block content%}
+<div class="row g-4">
+<div class="col-md-4"><div class="erp-card"><div class="erp-card-header"><span class="text-success">Output Tax (3.1)</span></div><div class="p-4">
+{% for r in output %}<div class="d-flex justify-content-between mb-2"><span>{{r._id}}</span><span class="fw-semibold">₹{{"%.2f"|format(r.tax|float)}}</span></div>{% endfor %}
+<div class="border-top pt-2 mt-2 d-flex justify-content-between fw-bold"><span>Total Output GST</span><span class="text-success">₹{{"%.2f"|format(total_output|float)}}</span></div>
+</div></div></div>
+<div class="col-md-4"><div class="erp-card"><div class="erp-card-header"><span class="text-info">Input Tax Credit (3.2)</span></div><div class="p-4">
+{% for r in input_itc %}<div class="d-flex justify-content-between mb-2"><span>{{r._id}}</span><span class="fw-semibold">₹{{"%.2f"|format(r.tax|float)}}</span></div>{% endfor %}
+<div class="border-top pt-2 mt-2 d-flex justify-content-between fw-bold"><span>Total ITC</span><span class="text-info">₹{{"%.2f"|format(total_itc|float)}}</span></div>
+</div></div></div>
+<div class="col-md-4"><div class="erp-card {% if net_payable > 0 %}border-warning{% else %}border-success{% endif %}">
+<div class="erp-card-header"><span>Net Liability (6)</span></div><div class="p-4">
+<div class="d-flex justify-content-between mb-2"><span>Output Tax</span><span>₹{{"%.2f"|format(total_output|float)}}</span></div>
+<div class="d-flex justify-content-between mb-2"><span>Less: ITC</span><span class="text-danger">- ₹{{"%.2f"|format(total_itc|float)}}</span></div>
+<div class="border-top pt-2 mt-2">
+{% if net_payable > 0 %}
+<div class="d-flex justify-content-between fw-bold fs-5"><span class="text-warning">Net Payable</span><span class="text-warning">₹{{"%.2f"|format(net_payable|float)}}</span></div>
+{% else %}
+<div class="d-flex justify-content-between fw-bold fs-5"><span class="text-success">ITC Balance</span><span class="text-success">₹{{"%.2f"|format(itc_balance|float)}}</span></div>
+<div class="text-muted small mt-1">Carry forward to next month</div>{% endif %}
+</div></div></div></div>
+</div>
+<div class="alert alert-info mt-3"><i class="bi bi-info-circle me-2"></i>This is a computed summary for <strong>{{month}}</strong>. File your actual GSTR-3B on the GST portal using these figures. Values are based on invoices recorded in this system.</div>
+{%endblock%}

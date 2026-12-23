@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Reorder Rules{% endblock %}
+{% block page_title %}Stock Reorder Rules{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Reorder</li>{% endblock %}
+{% block page_actions %}
+<a href="{{ url_for('reorder.create_rule') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Rule</a>
+<form method="POST" action="{{ url_for('reorder.run_reorder_check') }}" class="d-inline">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-warning btn-sm text-dark fw-semibold"><i class="bi bi-arrow-repeat me-1"></i>Run Reorder Check</button>
+</form>
+{% endblock %}
+{% block content %}
+<div class="alert alert-info d-flex gap-3 mb-4" style="border-radius:12px;border-left:4px solid #06b6d4">
+  <i class="bi bi-info-circle-fill text-info fs-5 flex-shrink-0 mt-1"></i>
+  <div class="small">When stock falls at or below the <strong>Reorder Point</strong>, clicking <strong>Run Reorder Check</strong> auto-creates a Purchase Order for the configured quantity from the preferred supplier.</div>
+</div>
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Product</th><th class="text-end">Current Stock</th><th class="text-end">Reorder Point</th><th class="text-end">Reorder Qty</th><th>Supplier</th><th>Tax</th><th>Status</th><th></th></tr></thead>
+<tbody>
+{% for r in rules %}
+<tr class="{{ 'table-danger' if r.needs_reorder }}">
+  <td><div class="fw-semibold">{{ r.product_name }}</div><code class="small text-muted">{{ r.product_id }}</code></td>
+  <td class="text-end fw-semibold {{ 'text-danger' if r.needs_reorder else 'text-success' }}">{{ r.current_stock }}</td>
+  <td class="text-end">{{ r.reorder_point }}</td>
+  <td class="text-end">{{ r.reorder_qty }}</td>
+  <td class="text-muted small">{{ r.preferred_supplier }}</td>
+  <td class="text-muted small">{{ r.tax_type }} {{ r.tax_rate }}%</td>
+  <td>
+    {% if r.needs_reorder %}<span class="badge bg-danger"><i class="bi bi-exclamation-triangle me-1"></i>Below threshold</span>
+    {% else %}<span class="badge bg-success-subtle text-success">OK</span>{% endif %}
+  </td>
+  <td>
+    <form method="POST" action="{{ url_for('reorder.delete_rule', product_id=r.product_id) }}" onsubmit="return confirm('Delete reorder rule?')">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-xs btn-outline-danger"><i class="bi bi-trash"></i></button>
+    </form>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-arrow-repeat d-block fs-2 mb-2 opacity-25"></i>No reorder rules configured yet</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Budget Management{% endblock %}
+{% block page_title %}Budget Management{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Budgets</li>{% endblock %}
+{% block page_actions %}<a href="{{ url_for('enterprise.create_budget') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Budget</a>{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead><tr><th>Budget ID</th><th>Department</th><th>Year</th><th>Total Budget</th><th>Spent</th><th>Utilisation</th><th>Actions</th></tr></thead>
+      <tbody>{% for b in budgets %}
+{% set util = (b.total_spent / b.total_budget * 100)|int if b.total_budget > 0 else 0 %}
+<tr><td><a href="{{ url_for('enterprise.budget_detail', budget_id=b.budget_id) }}">{{ b.budget_id }}</a></td>
+<td>{{ b.department }}</td><td>{{ b.year }}</td>
+<td>₹{{ "%.0f"|format(b.total_budget|float) }}</td>
+<td>₹{{ "%.0f"|format(b.total_spent|float) }}</td>
+<td><div style="display:flex;align-items:center;gap:8px">
+  <div style="flex:1;height:6px;background:#e9ecef;border-radius:99px;overflow:hidden">
+    <div style="width:{{ util }}%;height:100%;background:{{ '#dc3545' if util>90 else '#ffc107' if util>70 else '#198754' }};border-radius:99px"></div>
+  </div>{{ util }}%
+</div></td>
+<td><a href="{{ url_for('enterprise.budget_detail', budget_id=b.budget_id) }}" class="btn btn-xs btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+</tr>{% else %}
+<tr><td colspan="7" class="text-muted text-center py-4">No budgets yet</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

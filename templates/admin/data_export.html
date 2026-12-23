@@ -1,0 +1,19 @@
+{%extends"base.html"%}{%block title%}Data Export{%endblock%}{%block page_title%}Data Export{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">Data Export</li>{%endblock%}
+{%block content%}
+<div class="row g-4">
+{% for entity, label, icon in [('customers','Customers','bi-people'),('suppliers','Suppliers','bi-building'),('products','Products','bi-box'),('employees','Employees','bi-person-badge'),('invoices','Sales Invoices','bi-receipt'),('purchase_orders','Purchase Orders','bi-cart'),('gl_entries','GL Entries','bi-journal-text')] %}
+<div class="col-md-4"><div class="erp-card text-center p-4">
+<i class="bi {{icon}}" style="font-size:2rem;color:#2E75B6;margin-bottom:10px;display:block"></i>
+<div class="fw-semibold mb-3">{{label}}</div>
+<a href="{{url_for('advanced.export_entity',entity=entity)}}" class="btn btn-outline-primary btn-sm"><i class="bi bi-download me-1"></i>Export JSON</a>
+</div></div>{% endfor %}
+<div class="col-md-4"><div class="erp-card text-center p-4">
+<i class="bi bi-file-earmark-code" style="font-size:2rem;color:#534AB7;margin-bottom:10px;display:block"></i>
+<div class="fw-semibold mb-3">Tally XML Export</div>
+<form method="GET" action="{{url_for('advanced.tally_export')}}">
+<input type="month" name="month" value="{{now[:7]}}" class="form-control form-control-sm mb-2">
+<button class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Export Tally XML</button>
+</form></div></div>
+</div>
+{%endblock%}

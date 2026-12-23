@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+
+{% block content %}
+
+{# ── Pending Approvals Alert ──────────────────────────────────── #}
+{% if stats.pending_approvals_mine > 0 %}
+<div class="alert alert-warning d-flex align-items-center gap-3 mb-4" style="border-radius:12px;border-left:4px solid #f59e0b">
+  <i class="bi bi-bell-fill fs-4 text-warning"></i>
+  <div>
+    <div class="fw-bold">You have {{ stats.pending_approvals_mine }} approval{{ 's' if stats.pending_approvals_mine != 1 }} waiting for your action</div>
+    <div class="small text-muted">Review documents pending your approval</div>
+  </div>
+  <a href="{{ url_for('workflow.inbox') }}" class="btn btn-warning btn-sm ms-auto fw-semibold">Review Now</a>
+</div>
+{% endif %}
+
+{# ── KPI Cards Row 1: Operations ─────────────────────────────── #}
+<div class="row g-3 mb-3">
+  {% if has_permission('po.view') %}
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('purchase_order.list_po') }}" class="text-decoration-none">
+      <div class="erp-stat-card" style="border-top:3px solid #4f46e5">
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-file-earmark-text"></i></div>
+        <div><div class="stat-value">{{ stats.total_pos }}</div><div class="stat-label">Purchase Orders</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if has_permission('so.view') %}
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('sales.list_so') }}" class="text-decoration-none">
+      <div class="erp-stat-card" style="border-top:3px solid #06b6d4">
+        <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-cart3"></i></div>
+        <div><div class="stat-value">{{ stats.total_customers }}</div><div class="stat-label">Customers</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if has_permission('products.view') %}
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('products.list_products') }}" class="text-decoration-none">
+      <div class="erp-stat-card" style="border-top:3px solid #f59e0b">
+        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-box-seam"></i></div>
+        <div><div class="stat-value">{{ stats.total_products }}</div><div class="stat-label">Products</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if has_permission('stock.view') %}
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('inventory.stock_overview') }}" class="text-decoration-none">
+      <div class="erp-stat-card {% if stats.low_stock_count > 0 %}border-danger{% endif %}" style="border-top:3px solid #ef4444">
+        <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+        <div><div class="stat-value {% if stats.low_stock_count > 0 %}text-danger{% endif %}">{{ stats.low_stock_count }}</div><div class="stat-label">Low Stock Alerts</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{# ── KPI Cards Row 2: Finance ─────────────────────────────────── #}
+<div class="row g-3 mb-4">
+  {% if has_permission('invoice.view') %}
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('sales.list_invoices') }}" class="text-decoration-none">
+      <div class="erp-stat-card" style="border-top:3px solid #10b981">
+        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-coin"></i></div>
+        <div>
+          <div class="stat-value" style="font-size:20px">₹{{ "%.0f"|format(stats.ar_outstanding) }}</div>
+          <div class="stat-label">AR Outstanding</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if has_permission('ap.view') %}
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('ap.dashboard') }}" class="text-decoration-none">
+      <div class="erp-stat-card" style="border-top:3px solid #ef4444">
+        <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-receipt"></i></div>
+        <div>
+          <div class="stat-value" style="font-size:20px">₹{{ "%.0f"|format(stats.ap_outstanding) }}</div>
+          <div class="stat-label">AP Outstanding</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if has_permission('hr.view') %}
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('hr.list_employees') }}" class="text-decoration-none">
+      <div class="erp-stat-card" style="border-top:3px solid #8b5cf6">
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-person-badge"></i></div>
+        <div><div class="stat-value">{{ stats.total_employees }}</div><div class="stat-label">Active Employees</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+  {% if has_permission('workflow.view') and stats.pending_approvals_all > 0 %}
+  <div class="col-6 col-xl-3">
+    <a href="{{ url_for('workflow.all_requests') }}" class="text-decoration-none">
+      <div class="erp-stat-card" style="border-top:3px solid #f59e0b">
+        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-check2-square"></i></div>
+        <div><div class="stat-value text-warning">{{ stats.pending_approvals_all }}</div><div class="stat-label">Pending Approvals</div></div>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+
+  {# ── Recent POs ─────────────────────────────────────────────── #}
+  {% if has_permission('po.view') %}
+  <div class="col-lg-6">
+    <div class="erp-card h-100">
+      <div class="erp-card-header">
+        <span><i class="bi bi-file-earmark-text me-2 text-primary"></i>Recent Purchase Orders</span>
+        <a href="{{ url_for('purchase_order.list_po') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table erp-table mb-0">
+          <thead><tr><th>PO ID</th><th>Supplier</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for po in recent_pos %}
+            <tr>
+              <td><a href="{{ url_for('purchase_order.view_po', po_id=po.po_id) }}" class="fw-semibold text-primary text-decoration-none">{{ po.po_id }}</a></td>
+              <td class="text-muted">{{ po.supplier_id }}</td>
+              <td class="fw-semibold">₹{{ "%.2f"|format(po.gross_total|float) }}</td>
+              <td><span class="badge status-{{ po.status|lower }}">{{ po.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4"><i class="bi bi-file-earmark-text d-block fs-2 mb-1 opacity-20"></i>No POs yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Quick Actions (role-aware) ─────────────────────────────── #}
+  <div class="col-lg-6">
+    <div class="erp-card h-100">
+      <div class="erp-card-header">
+        <span><i class="bi bi-lightning-charge me-2 text-warning"></i>Quick Actions</span>
+        <span class="badge bg-secondary-subtle text-secondary">{{ session_role|capitalize }}</span>
+      </div>
+      <div class="p-3 d-flex flex-column gap-2">
+
+        {% if has_permission('po.create') %}
+        <a href="{{ url_for('purchase_order.create_po') }}" class="quick-action-card">
+          <div class="qa-icon bg-primary-subtle text-primary"><i class="bi bi-plus-circle"></i></div>
+          <div><div class="qa-title">Create Purchase Order</div><div class="qa-sub">Raise a new PO to supplier</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+        {% if has_permission('so.create') %}
+        <a href="{{ url_for('sales.create_so') }}" class="quick-action-card">
+          <div class="qa-icon bg-info-subtle text-info"><i class="bi bi-cart-plus"></i></div>
+          <div><div class="qa-title">New Sales Order</div><div class="qa-sub">Sell to a customer</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+        {% if has_permission('gr.post') %}
+        <a href="{{ url_for('inventory.goods_receipt') }}" class="quick-action-card">
+          <div class="qa-icon bg-success-subtle text-success"><i class="bi bi-box-arrow-in-down"></i></div>
+          <div><div class="qa-title">Post Goods Receipt</div><div class="qa-sub">Receive stock from PO</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+        {% if has_permission('invoice.create') %}
+        <a href="{{ url_for('sales.list_invoices') }}" class="quick-action-card">
+          <div class="qa-icon bg-warning-subtle text-warning"><i class="bi bi-file-earmark-invoice"></i></div>
+          <div><div class="qa-title">Sales Invoices</div><div class="qa-sub">View & collect payments</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+        {% if has_permission('ap.view') %}
+        <a href="{{ url_for('ap.dashboard') }}" class="quick-action-card">
+          <div class="qa-icon bg-danger-subtle text-danger"><i class="bi bi-receipt"></i></div>
+          <div><div class="qa-title">Accounts Payable</div><div class="qa-sub">Supplier invoices & payments</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+        {% if has_permission('gl.view') %}
+        <a href="{{ url_for('gl.profit_loss') }}" class="quick-action-card">
+          <div class="qa-icon bg-success-subtle text-success"><i class="bi bi-graph-up-arrow"></i></div>
+          <div><div class="qa-title">P&L Statement</div><div class="qa-sub">Profit & Loss overview</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+        {% if has_permission('stock.view') %}
+        <a href="{{ url_for('inventory.stock_overview') }}" class="quick-action-card">
+          <div class="qa-icon bg-secondary-subtle text-secondary"><i class="bi bi-bar-chart-line"></i></div>
+          <div><div class="qa-title">Stock Overview</div><div class="qa-sub">Current inventory levels</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+        {% if has_permission('reports.view') %}
+        <a href="{{ url_for('reports.index') }}" class="quick-action-card">
+          <div class="qa-icon bg-primary-subtle text-primary"><i class="bi bi-bar-chart"></i></div>
+          <div><div class="qa-title">Reports</div><div class="qa-sub">Analytics & exports</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+        {% if is_admin %}
+        <a href="{{ url_for('auth.user_list') }}" class="quick-action-card">
+          <div class="qa-icon bg-warning-subtle text-warning"><i class="bi bi-shield-check"></i></div>
+          <div><div class="qa-title">User Management</div><div class="qa-sub">Roles & permissions</div></div>
+          <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{# ── Pending Approvals mini-list ──────────────────────────────── #}
+{% if pending_mine %}
+<div class="row g-4 mt-1">
+  <div class="col-12">
+    <div class="erp-card">
+      <div class="erp-card-header">
+        <span class="d-flex align-items-center gap-2">
+          <i class="bi bi-bell-fill text-warning"></i>
+          <strong>Pending My Approval</strong>
+          <span class="badge bg-warning text-dark rounded-pill">{{ pending_mine|length }}</span>
+        </span>
+        <a href="{{ url_for('workflow.inbox') }}" class="btn btn-sm btn-outline-warning">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table erp-table mb-0">
+          <thead><tr><th>Request</th><th>Document</th><th>Rule</th><th>Submitted</th><th>Amount</th><th></th></tr></thead>
+          <tbody>
+            {% for r in pending_mine %}
+            <tr>
+              <td><span class="fw-semibold text-primary">{{ r.approval_id }}</span></td>
+              <td><code>{{ r.document_id }}</code></td>
+              <td class="small text-muted">{{ r.rule_name }}</td>
+              <td class="text-muted small">{{ r.created_at.strftime('%d %b') if r.created_at else '' }}</td>
+              <td class="fw-semibold">{% if r.document_snapshot.gross_total %}₹{{ "%.0f"|format(r.document_snapshot.gross_total|float) }}{% endif %}</td>
+              <td><a href="{{ url_for('workflow.view_request', approval_id=r.approval_id) }}" class="btn btn-sm btn-warning"><i class="bi bi-check2-square me-1"></i>Review</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

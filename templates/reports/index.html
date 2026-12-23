@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Reports</li>{% endblock %}
+{% block content %}
+<div class="row g-4">
+{% for label, url, icon, color, desc in [
+  ('Stock Summary', url_for('reports.stock_summary'), 'bar-chart-line', 'primary', 'Current inventory levels & valuation'),
+  ('Purchase Summary', url_for('reports.purchase_summary'), 'file-earmark-text', 'success', 'PO history with date filter'),
+  ('Sales Summary', url_for('reports.sales_summary'), 'cart3', 'info', 'Sales invoices & collections'),
+  ('Payroll Summary', url_for('reports.payroll_summary'), 'cash-stack', 'warning', 'Monthly payroll trends'),
+  ('Expiry Alert', url_for('reports.expiry_alert'), 'exclamation-diamond', 'danger', 'Batches expiring in 90 days'),
+] %}
+<div class="col-md-4">
+  <a href="{{ url }}" class="text-decoration-none">
+    <div class="erp-card h-100 p-4 d-flex align-items-center gap-3">
+      <div class="stat-icon bg-{{ color }}-subtle text-{{ color }}"><i class="bi bi-{{ icon }}"></i></div>
+      <div><div class="fw-semibold">{{ label }}</div><div class="text-muted small">{{ desc }}</div></div>
+      <i class="bi bi-chevron-right ms-auto text-muted"></i>
+    </div>
+  </a>
+</div>
+{% endfor %}
+</div>{% endblock %}

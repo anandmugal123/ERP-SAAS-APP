@@ -1,0 +1,43 @@
+{%extends"base.html"%}{%block title%}eInvoice Detail{%endblock%}{%block page_title%}eInvoice — {{invoice.invoice_id if invoice else ''}}{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item"><a href="{{url_for('compliance.einvoice_list')}}">eInvoicing</a></li><li class="breadcrumb-item active">Detail</li>{%endblock%}
+{%block content%}
+<div class="row g-4">
+<div class="col-md-7">
+{% if irn_rec %}
+<div class="erp-card mb-4"><div class="erp-card-header"><span>IRN Payload (IRP-compatible JSON)</span>
+<a href="{{url_for('compliance.download_irn_json',invoice_id=invoice.invoice_id)}}" class="btn btn-sm btn-outline-primary ms-auto"><i class="bi bi-download me-1"></i>Download JSON</a>
+</div><div class="p-3"><pre style="font-size:11px;max-height:400px;overflow:auto;background:#f8f9fa;padding:12px;border-radius:8px">{{irn_rec.irp_json}}</pre></div></div>
+{% if not irn_rec.irn %}
+<div class="erp-card"><div class="erp-card-header"><span>Enter IRN from GSP Portal</span></div><div class="p-4">
+<form method="POST" action="{{url_for('compliance.update_irn',invoice_id=invoice.invoice_id)}}">
+<input type="hidden" name="_csrf_token" value="{{csrf_token()}}">
+<div class="row g-3">
+<div class="col-12"><label class="form-label fw-semibold">IRN (64-character hash)</label><input type="text" name="irn" class="form-control" placeholder="Paste IRN from IRP/GSP portal" required></div>
+<div class="col-md-6"><label class="form-label fw-semibold">Acknowledgement No.</label><input type="text" name="ack_no" class="form-control"></div>
+<div class="col-md-6"><label class="form-label fw-semibold">Ack. Date</label><input type="date" name="ack_date" class="form-control"></div>
+<div class="col-12"><label class="form-label fw-semibold">QR Code Data</label><textarea name="qr_code" class="form-control" rows="2" placeholder="QR code string from IRP"></textarea></div>
+<div class="col-12"><button type="submit" class="btn btn-success"><i class="bi bi-check2 me-1"></i>Save IRN</button></div>
+</div></form></div></div>{% endif %}
+{% else %}
+<div class="alert alert-info">Generate the IRN payload first by clicking "Generate" on the invoice list.</div>
+{% endif %}
+</div>
+<div class="col-md-5">
+<div class="erp-card mb-4"><div class="erp-card-header"><span>Invoice Details</span></div><div class="p-4">
+{% if invoice %}
+<table class="table table-sm"><tbody>
+<tr><td class="text-muted">Invoice No.</td><td><strong>{{invoice.invoice_id}}</strong></td></tr>
+<tr><td class="text-muted">Amount</td><td><strong>₹{{"%.2f"|format(invoice.gross_total|float)}}</strong></td></tr>
+<tr><td class="text-muted">Customer</td><td>{{customer.name if customer else ''}}</td></tr>
+<tr><td class="text-muted">GSTIN</td><td>{{customer.gstin if customer else '—'}}</td></tr>
+<tr><td class="text-muted">Seller GSTIN</td><td>{{company.gstin if company else ''}}</td></tr>
+</tbody></table>{% endif %}
+</div></div>
+{% if irn_rec and irn_rec.irn %}
+<div class="erp-card border-success"><div class="erp-card-header" style="background:rgba(25,135,84,.08)"><span class="text-success"><i class="bi bi-check-circle me-2"></i>IRN Generated</span></div><div class="p-4">
+<div class="mb-2"><span class="text-muted small">IRN</span><br><code style="font-size:10px;word-break:break-all">{{irn_rec.irn}}</code></div>
+<div class="mb-2"><span class="text-muted small">Ack No.</span> {{irn_rec.ack_no}}</div>
+<div><span class="text-muted small">Ack Date</span> {{irn_rec.ack_date}}</div>
+</div></div>{% endif %}
+</div></div>
+{%endblock%}

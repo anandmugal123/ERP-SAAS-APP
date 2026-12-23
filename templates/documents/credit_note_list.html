@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Credit Notes{% endblock %}
+{% block page_title %}Credit Notes (Sales Returns){% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Credit Notes</li>{% endblock %}
+{% block page_actions %}{% if has_permission('invoice.create') %}<a href="{{ url_for('docs.create_credit_note') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Credit Note</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table">
+      <thead><tr><th>CN ID</th><th>Customer</th><th>Against Invoice</th><th>Date</th><th>Amount</th><th>Restocked</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for cn in cns %}
+        <tr>
+          <td><strong>{{ cn.cn_id }}</strong></td>
+          <td>{{ cn.customer_name }}</td>
+          <td><span class="badge bg-info-subtle text-info">{{ cn.invoice_id }}</span></td>
+          <td class="text-muted small">{{ cn.created_at.strftime('%d %b %Y') if cn.created_at else '' }}</td>
+          <td class="fw-semibold text-success">₹{{ "%.2f"|format(cn.gross_total|float) }}</td>
+          <td><span class="badge bg-{{ 'success' if cn.restocked else 'secondary' }}-subtle text-{{ 'success' if cn.restocked else 'secondary' }}">{{ 'Yes' if cn.restocked else 'No' }}</span></td>
+          <td><a href="{{ url_for('docs.credit_note_pdf', cn_id=cn.cn_id) }}" class="btn btn-xs btn-outline-primary" title="PDF"><i class="bi bi-file-pdf"></i> PDF</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No credit notes issued yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Company Master{% endblock %}
+{% block page_title %}Company Master{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Company Master</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-building me-2"></i>Company Information</h6>
+            </div>
+            <div class="p-4">
+                <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Company Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ company.name if company else '' }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address</label>
+                            <textarea name="address" class="form-control" rows="3">{{ company.address if company else '' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">GSTIN</label>
+                            <input type="text" name="gstin" class="form-control" value="{{ company.gstin if company else '' }}" placeholder="22AAAAA0000A1Z5">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ company.email if company else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone</label>
+                            <input type="text" name="phone" class="form-control" value="{{ company.phone if company else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Authorized Signatory</label>
+                            <input type="text" name="authorized_signatory" class="form-control" value="{{ company.authorized_signatory if company else '' }}">
+                        </div>
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-floppy me-2"></i>Save Company Details
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

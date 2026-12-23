@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Workflow Rules{% endblock %}
+{% block page_title %}Workflow Rules{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('workflow.inbox') }}">Workflow</a></li>
+<li class="breadcrumb-item active">Rules</li>
+{% endblock %}
+{% block page_actions %}
+<a href="{{ url_for('workflow.create_rule') }}" class="btn btn-primary btn-sm">
+  <i class="bi bi-plus-circle me-1"></i>New Rule
+</a>
+<a href="{{ url_for('workflow.all_requests') }}" class="btn btn-sm btn-outline-secondary">
+  <i class="bi bi-list-ul me-1"></i>All Requests
+</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-info d-flex gap-3 mb-4" style="border-radius:12px;border-left:4px solid #06b6d4">
+  <i class="bi bi-lightbulb-fill text-info fs-4 flex-shrink-0 mt-1"></i>
+  <div style="font-size:13.5px">
+    <strong>How workflow rules work:</strong>
+    When a document (e.g. a Purchase Order) is saved, ERP checks all active rules for that document type.
+    If the document matches the rule's condition, an approval request is automatically created and routed
+    through the configured levels before the document can be acted on.
+  </div>
+</div>
+
+<div class="erp-card">
+  <div class="erp-card-header">
+    <h6 class="mb-0"><i class="bi bi-diagram-3 me-2 text-primary"></i>Active Workflow Rules ({{ rules|length }})</h6>
+  </div>
+  {% if rules %}
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead>
+        <tr>
+          <th>Rule Name</th><th>Document</th><th>Condition</th>
+          <th>Levels</th><th>Priority</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rules %}
+        <tr class="{% if not r.get('is_active') %}opacity-50{% endif %}">
+          <td class="fw-semibold">{{ r.name }}</td>
+          <td><span class="badge bg-secondary-subtle text-secondary">{{ r.doc_label }}</span></td>
+          <td class="small text-muted">
+            {% if r.condition_op == 'always' %}
+            <span class="badge bg-info-subtle text-info">Always</span>
+            {% else %}
+            {{ r.condition_field }} {{ r.condition_op }} {{ r.condition_value|int }}
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              {% for lv in r.levels %}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:10px">
+                L{{ lv.level }}: {{ lv.label }}
+              </span>
+              {% endfor %}
+            </div>
+          </td>
+          <td>
+            <span class="badge bg-{{ r.priority_color }}-subtle text-{{ r.priority_color }} text-capitalize">
+              {{ r.get('priority','normal') }}
+            </span>
+          </td>
+          <td>
+            {% if r.get('is_active') %}
+            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>
+            {% else %}
+            <span class="badge bg-secondary"><i class="bi bi-pause-circle me-1"></i>Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('workflow.edit_rule', rule_id=r._id) }}" class="btn btn-xs btn-outline-primary" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="POST" action="{{ url_for('workflow.toggle_rule', rule_id=r._id) }}" class="d-inline">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-xs btn-outline-{{ 'warning' if r.get('is_active') else 'success' }}"
+                        title="{{ 'Deactivate' if r.get('is_active') else 'Activate' }}">
+                  <i class="bi bi-{{ 'pause-circle' if r.get('is_active') else 'play-circle' }}"></i>
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('workflow.delete_rule', rule_id=r._id) }}"
+                    onsubmit="return confirm('Delete rule {{ r.name }}?')">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-xs btn-outline-danger" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-5 text-center text-muted">
+    <i class="bi bi-diagram-3 d-block fs-1 mb-3 opacity-20"></i>
+    <div class="fw-semibold mb-1">No workflow rules configured yet</div>
+    <div class="small mb-3">Create your first rule to start routing documents for approval.</div>
+    <a href="{{ url_for('workflow.create_rule') }}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-2"></i>Create First Rule
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Add Product{% endblock %}
+{% block page_title %}Add Product{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('products.list_products') }}">Products</a></li>
+<li class="breadcrumb-item active">Add Product</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-box-seam me-2"></i>New Product</h6>
+            </div>
+            <div class="p-4">
+                <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">UOM <span class="text-danger">*</span></label>
+                            <select name="uom" class="form-select" required>
+                                <option value="">Select UOM</option>
+                                <option>PCS</option>
+                                <option>KG</option>
+                                <option>LTR</option>
+                                <option>MTR</option>
+                                <option>BOX</option>
+                                <option>NOS</option>
+                                <option>SET</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Unit Price (₹)</label>
+                            <input type="number" name="price" class="form-control" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Min Stock Level</label>
+                            <input type="number" name="min_stock" class="form-control" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="col-12 pt-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-floppy me-2"></i>Save Product
+                            </button>
+                            <a href="{{ url_for('products.list_products') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

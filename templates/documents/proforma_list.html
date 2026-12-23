@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Proforma Invoices{% endblock %}
+{% block page_title %}Proforma Invoices{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Proforma Invoices</li>{% endblock %}
+{% block page_actions %}
+{% if has_permission('invoice.create') %}
+<a href="{{ url_for('docs.create_proforma') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Proforma</a>
+{% endif %}
+{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table">
+      <thead><tr><th>Proforma ID</th><th>Customer</th><th>Date</th><th>Valid Until</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td><strong>{{ i.proforma_id }}</strong></td>
+          <td>{{ i.customer_name }}</td>
+          <td class="text-muted small">{{ i.date.strftime('%d %b %Y') if i.date else '' }}</td>
+          <td class="text-muted small">{{ i.valid_until.strftime('%d %b %Y') if i.valid_until else '' }}</td>
+          <td class="fw-semibold">₹{{ "%.2f"|format(i.gross_total|float) }}</td>
+          <td><span class="badge bg-{{ 'success' if i.status=='CONVERTED' else 'warning' }}-subtle text-{{ 'success' if i.status=='CONVERTED' else 'warning' }}">{{ i.status }}</span></td>
+          <td>
+            <a href="{{ url_for('docs.proforma_pdf', pf_id=i.proforma_id) }}" class="btn btn-xs btn-outline-primary" title="PDF"><i class="bi bi-file-pdf"></i></a>
+            {% if i.status == 'OPEN' and has_permission('so.create') %}
+            <form method="POST" action="{{ url_for('docs.proforma_to_so', pf_id=i.proforma_id) }}" class="d-inline">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-xs btn-outline-success" title="Convert to SO" onclick="return confirm('Convert to Sales Order?')"><i class="bi bi-arrow-right-circle"></i> Convert to SO</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No proforma invoices yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

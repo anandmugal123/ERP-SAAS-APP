@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}New Sales Order{% endblock %}
+{% block page_title %}New Sales Order{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('sales.list_so') }}">Sales Orders</a></li><li class="breadcrumb-item active">New</li>{% endblock %}
+{% block content %}
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="erp-card mb-4"><div class="erp-card-header"><span>Order Details</span></div>
+    <div class="p-4"><div class="row g-3">
+      <div class="col-md-6"><label class="form-label fw-semibold">Customer *</label>
+        <select name="customer_id" class="form-select" required>
+          <option value="">Select customer...</option>
+          {% for c in customers %}<option value="{{ c.customer_id }}">{{ c.name }} ({{ c.customer_id }})</option>{% endfor %}
+        </select></div>
+      <div class="col-md-3"><label class="form-label fw-semibold">Order Date</label><input type="date" name="order_date" class="form-control" value="{{ now[:10] if now else '' }}"></div>
+      <div class="col-md-3"><label class="form-label fw-semibold">Delivery Date</label><input type="date" name="delivery_date" class="form-control"></div>
+      <div class="col-md-4"><label class="form-label fw-semibold">Payment Terms</label><select name="payment_terms" class="form-select">{% for d in ['15','30','45','60','90'] %}<option value="{{ d }}" {{ 'selected' if d=='30' }}>{{ d }} days</option>{% endfor %}</select></div>
+      <div class="col-md-4"><label class="form-label fw-semibold">Tax Type</label><select name="tax_type" class="form-select"><option value="IGST">IGST</option><option value="CGST/SGST">CGST/SGST</option></select></div>
+      <div class="col-md-4"><label class="form-label fw-semibold">Tax Rate %</label><select name="tax_rate" class="form-select">{% for r in [0,5,12,18,28] %}<option value="{{ r }}" {{ 'selected' if r==18 }}>{{ r }}%</option>{% endfor %}</select></div>
+    </div></div></div>
+    <div class="erp-card"><div class="erp-card-header"><span>Line Items</span><button type="button" class="btn btn-sm btn-outline-success" onclick="addLine()"><i class="bi bi-plus"></i> Add Item</button></div>
+    <div class="table-responsive"><table class="table erp-table mb-0" id="linesTable">
+      <thead><tr><th>#</th><th>Product</th><th>Description</th><th>UOM</th><th>Qty</th><th>Unit Price</th><th>Total</th><th></th></tr></thead>
+      <tbody id="linesBody"></tbody>
+    </table></div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="erp-card"><div class="p-4">
+      <div class="mb-3"><label class="form-label fw-semibold">Notes</label><textarea name="notes" class="form-control" rows="3"></textarea></div>
+      <button type="submit" class="btn btn-primary w-100 fw-semibold"><i class="bi bi-check-circle me-2"></i>Create Sales Order</button>
+    </div></div>
+  </div>
+</div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const products = {{ products | tojson }};
+let lineIdx = 0;
+function addLine() {
+  lineIdx++;
+  const i = lineIdx;
+  const opts = products.map(p => `<option value="${p.product_id}" data-price="${p.unit_price||0}" data-uom="${p.uom||''}">${p.name} (${p.product_id})</option>`).join('');
+  const row = `<tr id="line_${i}">
+    <td>${i}</td>
+    <td><select name="line_${i}_product_id" class="form-select form-select-sm" onchange="fillLine(this,${i})" required><option value="">Select...</option>${opts}</select></td>
+    <td><input type="text" name="line_${i}_description" class="form-control form-control-sm"></td>
+    <td><input type="text" name="line_${i}_uom" id="uom_${i}" class="form-control form-control-sm" style="width:70px"></td>
+    <td><input type="number" name="line_${i}_quantity" id="qty_${i}" class="form-control form-control-sm" min="0.01" step="0.01" value="1" onchange="calcLine(${i})" style="width:80px"></td>
+    <td><input type="number" name="line_${i}_unit_price" id="price_${i}" class="form-control form-control-sm" min="0" step="0.01" value="0" onchange="calcLine(${i})" style="width:100px"></td>
+    <td id="total_${i}" class="fw-semibold">₹0.00</td>
+    <td><button type="button" class="btn btn-xs btn-outline-danger" onclick="document.getElementById('line_${i}').remove()"><i class="bi bi-trash"></i></button></td>
+  </tr>`;
+  document.getElementById('linesBody').insertAdjacentHTML('beforeend', row);
+}
+function fillLine(sel, i) {
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById(`price_${i}`).value = opt.dataset.price || 0;
+  document.getElementById(`uom_${i}`).value   = opt.dataset.uom || '';
+  calcLine(i);
+}
+function calcLine(i) {
+  const q = parseFloat(document.getElementById(`qty_${i}`).value || 0);
+  const p = parseFloat(document.getElementById(`price_${i}`).value || 0);
+  document.getElementById(`total_${i}`).textContent = '₹' + (q*p).toFixed(2);
+}
+addLine();
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{%extends"base.html"%}{%block title%}Balance Sheet{%endblock%}{%block page_title%}Balance Sheet{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">Balance Sheet</li>{%endblock%}
+{%block page_actions%}
+<form method="GET" class="d-flex gap-2"><label class="my-auto text-muted small">As of</label><input type="date" name="as_of" value="{{as_of}}" class="form-control form-control-sm" style="width:160px"><button class="btn btn-primary btn-sm">Generate</button></form>
+{%endblock%}
+{%block content%}
+{% if not balanced %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>Balance sheet does not balance. Please review your journal entries.</div>{% endif %}
+<div class="row g-4">
+<div class="col-md-6">
+<div class="erp-card"><div class="erp-card-header" style="background:rgba(25,135,84,.07)"><span class="text-success fw-bold">ASSETS</span><span class="ms-auto fw-bold text-success">₹{{"%.2f"|format(total_assets|float)}}</span></div>
+<div class="table-responsive"><table class="table table-sm mb-0">
+<thead><tr><th>Account</th><th class="text-end">Balance</th></tr></thead>
+<tbody>{% for code, v in assets.items() %}<tr>
+<td><code class="text-muted small">{{code}}</code> {{v.acc.get('name',code)}}</td>
+<td class="text-end">₹{{"%.2f"|format(v.balance|float)}}</td>
+</tr>{% endfor %}
+<tr class="table-success fw-bold"><td>Total Assets</td><td class="text-end">₹{{"%.2f"|format(total_assets|float)}}</td></tr>
+</tbody></table></div></div>
+</div>
+<div class="col-md-6">
+<div class="erp-card"><div class="erp-card-header" style="background:rgba(220,53,69,.07)"><span class="text-danger fw-bold">LIABILITIES</span></div>
+<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Account</th><th class="text-end">Balance</th></tr></thead>
+<tbody>{% for code, v in liabilities.items() %}<tr>
+<td><code class="text-muted small">{{code}}</code> {{v.acc.get('name',code)}}</td>
+<td class="text-end">₹{{"%.2f"|format(v.balance|float)}}</td>
+</tr>{% endfor %}
+<tr class="table-danger fw-bold"><td>Total Liabilities</td><td class="text-end">₹{{"%.2f"|format(total_liab|float)}}</td></tr>
+</tbody></table></div></div>
+<div class="erp-card mt-3"><div class="erp-card-header" style="background:rgba(13,110,253,.07)"><span class="text-primary fw-bold">EQUITY</span></div>
+<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Account</th><th class="text-end">Balance</th></tr></thead>
+<tbody>{% for code, v in equity.items() %}<tr>
+<td><code class="text-muted small">{{code}}</code> {{v.acc.get('name',code)}}</td>
+<td class="text-end">₹{{"%.2f"|format(v.balance|float)}}</td>
+</tr>{% endfor %}
+<tr class="table-primary fw-bold"><td>Total Equity</td><td class="text-end">₹{{"%.2f"|format(total_equity|float)}}</td></tr>
+</tbody></table></div></div>
+<div class="erp-card mt-3" style="background:#1F4E79"><div class="p-3 d-flex justify-content-between align-items-center">
+<span style="color:white;font-weight:700">TOTAL LIABILITIES + EQUITY</span>
+<span style="color:white;font-weight:700;font-size:18px">₹{{"%.2f"|format(total_le|float)}}</span>
+</div></div>
+</div></div>
+{%endblock%}

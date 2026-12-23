@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Users</li>
+{% endblock %}
+{% block page_actions %}
+<a href="{{ url_for('auth.create_user') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus me-1"></i>Add User
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="erp-card">
+    <div class="erp-card-header">
+        <h6 class="mb-0"><i class="bi bi-people me-2"></i>System Users ({{ users|length }})</h6>
+        <div class="d-flex gap-2 flex-wrap">
+            {% for role, (label, color) in role_labels.items() %}
+            <span class="badge bg-{{ color }}-subtle text-{{ color }} border border-{{ color }}-subtle">{{ label }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table erp-table mb-0">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Permissions</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr class="{% if not u.get('is_active', True) %}table-secondary opacity-60{% endif %}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="user-avatar bg-{{ u.role_color }}-subtle text-{{ u.role_color }}">
+                                {{ u.username[0]|upper }}
+                            </div>
+                            <code>{{ u.username }}</code>
+                        </div>
+                    </td>
+                    <td class="fw-semibold">{{ u.get('full_name', '-') }}</td>
+                    <td class="text-muted small">{{ u.get('email', '-') }}</td>
+                    <td>
+                        <span class="badge bg-{{ u.role_color }}">{{ u.role_label }}</span>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for perm in u.get('permissions', [])[:4] %}
+                            <span class="badge bg-light text-dark border" style="font-size:10px">{{ perm }}</span>
+                            {% endfor %}
+                            {% if u.get('permissions', [])|length > 4 %}
+                            <span class="badge bg-secondary" style="font-size:10px">+{{ u.permissions|length - 4 }} more</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if u.get('is_active', True) %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>
+                        {% else %}
+                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted small">
+                        {% if u.get('last_login') %}
+                        {{ u.last_login.strftime('%d %b %Y %H:%M') }}
+                        {% else %}
+                        <span class="text-muted">Never</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('auth.edit_user', user_id=u._id) }}" class="btn btn-xs btn-outline-primary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% if u.username != 'admin' %}
+                            <form method="POST" action="{{ url_for('auth.toggle_user', user_id=u._id) }}" class="d-inline">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-xs btn-outline-{{ 'warning' if u.get('is_active', True) else 'success' }}" title="{{ 'Deactivate' if u.get('is_active', True) else 'Activate' }}">
+                                    <i class="bi bi-{{ 'pause-circle' if u.get('is_active', True) else 'play-circle' }}"></i>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('auth.delete_user', user_id=u._id) }}"
+                                  onsubmit="return confirm('Delete user {{ u.username }}? This cannot be undone.')">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-xs btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-5">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

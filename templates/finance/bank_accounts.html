@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Bank Accounts{% endblock %}
+{% block page_title %}Bank Accounts{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Bank Accounts</li>{% endblock %}
+{% block page_actions %}{% if has_permission('gl.post') %}<a href="{{ url_for('fin.create_bank_account') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Bank Account</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  {% for acc in accounts %}
+  <div class="col-md-4">
+    <div class="erp-card">
+      <div class="erp-card-header"><span><i class="bi bi-bank me-2 text-primary"></i>{{ acc.name }}</span></div>
+      <div class="p-3">
+        <div class="row g-2 text-sm">
+          <div class="col-6"><div class="text-muted small">Bank</div><div class="fw-semibold">{{ acc.bank_name }}</div></div>
+          <div class="col-6"><div class="text-muted small">Account No</div><div class="fw-semibold">{{ acc.account_no }}</div></div>
+          <div class="col-6"><div class="text-muted small">IFSC</div><div>{{ acc.ifsc }}</div></div>
+          <div class="col-6"><div class="text-muted small">Branch</div><div>{{ acc.branch }}</div></div>
+          <div class="col-12"><div class="text-muted small">Current Balance</div><div class="fs-5 fw-bold text-success">₹{{ "%.2f"|format(acc.current_bal|float) }}</div></div>
+        </div>
+        <div class="mt-3">
+          <a href="{{ url_for('fin.reconciliation', bank_id=acc.bank_id) }}" class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-arrow-left-right me-1"></i>Reconcile</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="alert alert-info">No bank accounts added yet. <a href="{{ url_for('fin.create_bank_account') }}">Add one now</a>.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

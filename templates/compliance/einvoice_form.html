@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Generate e-Invoice — {{ inv.invoice_id }}{% endblock %}
+{% block page_title %}e-Invoice — {{ inv.invoice_id }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('compliance.einvoice_list') }}">e-Invoices</a></li><li class="breadcrumb-item active">{{ inv.invoice_id }}</li>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="erp-card mb-4">
+      <div class="erp-card-header"><span>IRP JSON Payload</span></div>
+      <div class="p-3">
+        <p class="text-muted small mb-3">Copy this JSON and paste it into the NIC IRP portal (einvoice1.gst.gov.in) to generate your IRN.</p>
+        <pre class="bg-light p-3 rounded" style="font-size:11px;max-height:350px;overflow-y:auto">{{ irp_json }}</pre>
+        <button class="btn btn-sm btn-outline-secondary mt-2" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied!'">Copy JSON</button>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="erp-card">
+      <div class="erp-card-header"><span>Enter IRN Details (after registering on IRP portal)</span></div>
+      <div class="p-4">
+        <form method="POST">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label fw-semibold">IRN (Invoice Reference Number) *</label><input type="text" name="irn" class="form-control font-monospace" required placeholder="64-character hash from IRP"></div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Acknowledgement Number</label><input type="text" name="ack_no" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Acknowledgement Date</label><input type="date" name="ack_date" class="form-control"></div>
+            <div class="col-12"><button type="submit" class="btn btn-success w-100 fw-bold"><i class="bi bi-check-lg me-2"></i>Save IRN to Invoice</button></div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="alert alert-info mt-3 small">
+      <strong><i class="bi bi-info-circle me-1"></i>How to get IRN:</strong><br>
+      1. Login to einvoice1.gst.gov.in<br>2. Go to e-Invoice → Generate e-Invoice<br>3. Paste the JSON above<br>4. Copy the IRN returned and enter above.
+    </div>
+  </div>
+</div>
+{% endblock %}

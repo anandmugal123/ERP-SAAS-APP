@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Payroll{% endblock %}
+{% block page_title %}Payroll History{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Payroll</li>{% endblock %}
+{% block page_actions %}{% if has_permission('payroll.process') %}<a href="{{ url_for('hr.process_payroll') }}" class="btn btn-success btn-sm"><i class="bi bi-cash-stack me-1"></i>Process Payroll</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Month</th><th>Employees</th><th class="text-end">Total Net</th><th></th></tr></thead>
+<tbody>{% for m in months %}
+<tr><td class="fw-semibold">{{ m._id }}</td><td>{{ m.count }}</td><td class="text-end fw-semibold">₹{{ "%.2f"|format(m.total_net) }}</td>
+<td><a href="{{ url_for('hr.payroll_month', month=m._id) }}" class="btn btn-xs btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+</tr>{% else %}<tr><td colspan="4" class="text-center text-muted py-5">No payroll processed yet</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Post Journal Entry{% endblock %}
+{% block page_title %}Post Journal Entry{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('gl.journal') }}">GL</a></li><li class="breadcrumb-item active">Post Entry</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7">
+<div class="erp-card"><div class="erp-card-header"><span>Journal Entry</span></div><div class="p-4">
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label fw-semibold">Date</label><input type="date" name="date" class="form-control" required></div>
+    <div class="col-md-8"><label class="form-label fw-semibold">Description *</label><input type="text" name="description" class="form-control" required placeholder="e.g. Salary payment for December"></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Debit Account *</label>
+      <select name="debit_account" class="form-select" required><option value="">Select...</option>
+      {% for a in accounts %}<option value="{{ a.code }}">{{ a.code }} — {{ a.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Credit Account *</label>
+      <select name="credit_account" class="form-select" required><option value="">Select...</option>
+      {% for a in accounts %}<option value="{{ a.code }}">{{ a.code }} — {{ a.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Amount (₹) *</label><input type="number" name="amount" class="form-control" step="0.01" min="0.01" required></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Reference</label><input type="text" name="reference" class="form-control" placeholder="Voucher/Cheque no."></div>
+    <div class="col-12 pt-2"><button type="submit" class="btn btn-primary px-4"><i class="bi bi-floppy me-2"></i>Post Entry</button></div>
+  </div>
+</form>
+</div></div>
+</div></div>
+{% endblock %}

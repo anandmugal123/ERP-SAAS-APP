@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Balance Sheet{% endblock %}
+{% block page_title %}Balance Sheet{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Balance Sheet</li>{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="text-muted mb-0">As at {{ as_of }}</p>
+  {% if balanced %}<span class="badge bg-success-subtle text-success fs-6"><i class="bi bi-check-circle me-1"></i>Balanced</span>
+  {% else %}<span class="badge bg-danger-subtle text-danger fs-6"><i class="bi bi-exclamation-triangle me-1"></i>Not Balanced — check journal entries</span>{% endif %}
+</div>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="erp-card">
+      <div class="erp-card-header" style="background:rgba(31,78,121,.06)"><span class="fw-bold text-navy">ASSETS</span></div>
+      <div class="table-responsive">
+        <table class="table erp-table mb-0">
+          <thead><tr><th>Account</th><th class="text-end">Balance (₹)</th></tr></thead>
+          <tbody>
+            {% for a in assets %}
+            <tr>
+              <td>{{ a.code }} — {{ a.name }}<small class="text-muted ms-2">{{ a.category }}</small></td>
+              <td class="text-end fw-semibold {{ 'text-danger' if a.balance < 0 }}">{{ "%.2f"|format(a.balance|float) }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="table-primary fw-bold">
+              <td>TOTAL ASSETS</td>
+              <td class="text-end">₹{{ "%.2f"|format(total_assets|float) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="erp-card mb-4">
+      <div class="erp-card-header" style="background:rgba(192,0,0,.06)"><span class="fw-bold text-danger">LIABILITIES</span></div>
+      <div class="table-responsive">
+        <table class="table erp-table mb-0">
+          <thead><tr><th>Account</th><th class="text-end">Balance (₹)</th></tr></thead>
+          <tbody>
+            {% for l in liabilities %}
+            <tr><td>{{ l.code }} — {{ l.name }}</td><td class="text-end fw-semibold">{{ "%.2f"|format(l.balance|float) }}</td></tr>
+            {% endfor %}
+            <tr class="fw-semibold border-top"><td>TOTAL LIABILITIES</td><td class="text-end">₹{{ "%.2f"|format(total_liab|float) }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="erp-card">
+      <div class="erp-card-header" style="background:rgba(29,158,117,.06)"><span class="fw-bold text-success">EQUITY</span></div>
+      <div class="table-responsive">
+        <table class="table erp-table mb-0">
+          <thead><tr><th>Account</th><th class="text-end">Balance (₹)</th></tr></thead>
+          <tbody>
+            {% for e in equity %}
+            <tr><td>{{ e.code }} — {{ e.name }}</td><td class="text-end fw-semibold">{{ "%.2f"|format(e.balance|float) }}</td></tr>
+            {% endfor %}
+            <tr><td>Net Profit (Current Year)</td><td class="text-end fw-semibold {{ 'text-success' if net_profit >= 0 else 'text-danger' }}">₹{{ "%.2f"|format(net_profit|float) }}</td></tr>
+            <tr class="table-success fw-bold">
+              <td>TOTAL LIABILITIES + EQUITY</td>
+              <td class="text-end">₹{{ "%.2f"|format((total_liab + total_equity)|float) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

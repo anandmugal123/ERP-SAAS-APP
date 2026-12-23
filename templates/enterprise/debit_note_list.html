@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Debit Notes (Purchase Returns){% endblock %}
+{% block page_title %}Debit Notes (Purchase Returns){% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Debit Notes</li>{% endblock %}
+{% block page_actions %}<a href="{{ url_for('enterprise.create_debit_note') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Debit Note</a>{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead><tr><th>DN ID</th><th>AP Invoice</th><th>Supplier</th><th>Amount</th><th>Reason</th><th>Date</th></tr></thead>
+      <tbody>{% for n in notes %}
+<tr><td>{{ n.dn_id }}</td><td>{{ n.ap_id or '—' }}</td>
+<td>{{ n.supplier_name }}</td><td>₹{{ "%.2f"|format(n.gross_total|float) }}</td>
+<td>{{ n.reason[:50] }}</td>
+<td class="text-muted small">{{ n.created_at.strftime('%d %b %Y') if n.created_at else '' }}</td>
+</tr>{% else %}
+<tr><td colspan="6" class="text-muted text-center py-4">No debit notes yet</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

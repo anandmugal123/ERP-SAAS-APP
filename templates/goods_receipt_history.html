@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}GR History{% endblock %}
+{% block page_title %}Goods Receipt History{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('inventory.goods_receipt') }}">Goods Receipt</a></li>
+<li class="breadcrumb-item active">History</li>
+{% endblock %}
+
+{% block content %}
+<div class="erp-card">
+    <div class="erp-card-header">
+        <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>GR Transaction Log ({{ transactions|length }})</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table erp-table mb-0">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>PO ID</th>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th class="text-end">Quantity</th>
+                    <th>UOM</th>
+                    <th>Warehouse</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td class="text-muted small">{{ t.timestamp.strftime('%d %b %Y %H:%M') if t.timestamp else '' }}</td>
+                    <td>
+                        {% if t.po_id %}
+                        <a href="{{ url_for('purchase_order.view_po', po_id=t.po_id) }}">{{ t.po_id }}</a>
+                        {% else %}-{% endif %}
+                    </td>
+                    <td><span class="badge bg-info text-dark">{{ t.get('product_id', '') }}</span></td>
+                    <td>{{ t.get('product_name', '') }}</td>
+                    <td class="text-end fw-semibold text-success">+{{ "%.2f"|format(t.get('quantity', 0)|float) }}</td>
+                    <td>{{ t.get('uom', '') }}</td>
+                    <td>{{ t.get('warehouse', '') }}</td>
+                    <td class="text-muted small">{{ t.get('notes', '') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-5">
+                    <i class="bi bi-clock-history fs-2 d-block mb-2 opacity-25"></i>No GR transactions yet.
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Cash Flow Statement{% endblock %}
+{% block page_title %}Cash Flow Statement{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Cash Flow</li>{% endblock %}
+{% block page_actions %}
+<form method="GET" class="d-flex gap-2">
+  <input type="date" name="from" value="{{ from_date }}" class="form-control form-control-sm" style="width:150px">
+  <input type="date" name="to" value="{{ to_date }}" class="form-control form-control-sm" style="width:150px">
+  <button type="submit" class="btn btn-sm btn-outline-primary">Apply</button>
+</form>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="erp-card mb-4">
+    <div class="erp-card-header" style="background:rgba(46,117,182,.06)"><span class="fw-bold text-primary">A. Operating Activities</span></div>
+    <div class="p-3">
+      <div class="d-flex justify-content-between py-2 border-bottom"><span>Cash received from customers</span><span class="fw-semibold text-success">₹{{ "%.2f"|format(cash_in_operations|float) }}</span></div>
+      <div class="d-flex justify-content-between py-2 border-bottom"><span>Cash paid to suppliers</span><span class="fw-semibold text-danger">(₹{{ "%.2f"|format(cash_out_operations|float) }})</span></div>
+      <div class="d-flex justify-content-between py-2 border-bottom"><span>Cash paid for salaries</span><span class="fw-semibold text-danger">(₹{{ "%.2f"|format(cash_out_salaries|float) }})</span></div>
+      <div class="d-flex justify-content-between py-2 fw-bold"><span>Net Cash from Operating Activities</span><span class="{{ 'text-success' if ops_net >= 0 else 'text-danger' }}">₹{{ "%.2f"|format(ops_net|float) }}</span></div>
+    </div>
+  </div>
+  <div class="erp-card mb-4">
+    <div class="erp-card-header" style="background:rgba(186,117,23,.06)"><span class="fw-bold text-warning">B. Investing Activities</span></div>
+    <div class="p-3">
+      <div class="d-flex justify-content-between py-2 border-bottom"><span>Purchase of fixed assets</span><span class="fw-semibold text-danger">(₹{{ "%.2f"|format(investing_out|float) }})</span></div>
+      <div class="d-flex justify-content-between py-2 fw-bold"><span>Net Cash from Investing Activities</span><span class="{{ 'text-success' if invest_net >= 0 else 'text-danger' }}">₹{{ "%.2f"|format(invest_net|float) }}</span></div>
+    </div>
+  </div>
+  <div class="erp-card mb-4">
+    <div class="erp-card-header" style="background:rgba(29,158,117,.06)"><span class="fw-bold text-success">C. Financing Activities</span></div>
+    <div class="p-3">
+      <div class="d-flex justify-content-between py-2 fw-bold"><span>Net Cash from Financing Activities</span><span>₹{{ "%.2f"|format(finance_net|float) }}</span></div>
+    </div>
+  </div>
+  <div class="erp-card border-primary" style="border-width:2px!important">
+    <div class="p-3">
+      <div class="d-flex justify-content-between fs-5 fw-bold"><span>Net Increase / (Decrease) in Cash</span><span class="{{ 'text-success' if net_change >= 0 else 'text-danger' }}">₹{{ "%.2f"|format(net_change|float) }}</span></div>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

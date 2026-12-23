@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Budgets{% endblock %}
+{% block page_title %}Budget Management{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Budgets</li>{% endblock %}
+{% block page_actions %}{% if has_permission('gl.post') %}<a href="{{ url_for('fin.create_budget') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Create Budget</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table">
+      <thead><tr><th>Budget ID</th><th>Department</th><th>Financial Year</th><th>Total Budget</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for b in budgets %}
+        <tr>
+          <td><strong>{{ b.budget_id }}</strong></td>
+          <td>{{ b.department }}</td>
+          <td>{{ b.fy }}</td>
+          <td class="fw-semibold">₹{{ "%.2f"|format(b.total_budget|float) }}</td>
+          <td><span class="badge bg-{{ 'success' if b.status=='ACTIVE' else 'secondary' }}-subtle text-{{ 'success' if b.status=='ACTIVE' else 'secondary' }}">{{ b.status }}</span></td>
+          <td><a href="{{ url_for('fin.view_budget', budget_id=b.budget_id) }}" class="btn btn-xs btn-outline-primary"><i class="bi bi-eye"></i> View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No budgets created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

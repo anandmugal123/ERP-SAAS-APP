@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Cost Centres{% endblock %}
+{% block page_title %}Cost Centres{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Cost Centres</li>{% endblock %}
+{% block page_actions %}<a href="{{ url_for('enterprise.create_cost_centre') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Cost Centre</a>{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead><tr><th>CC ID</th><th>Name</th><th>Type</th><th>Department</th><th>Manager</th><th>Status</th></tr></thead>
+      <tbody>{% for c in centres %}
+<tr><td>{{ c.cc_id }}</td><td><strong>{{ c.name }}</strong></td>
+<td><span class="badge bg-{{ 'info' if c.type=='profit' else 'secondary' }}-subtle text-{{ 'info' if c.type=='profit' else 'secondary' }}">{{ c.type|title }}</span></td>
+<td>{{ c.department }}</td><td>{{ c.manager }}</td>
+<td><span class="badge bg-success-subtle text-success">Active</span></td>
+</tr>{% else %}
+<tr><td colspan="6" class="text-muted text-center py-4">No cost centres yet</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

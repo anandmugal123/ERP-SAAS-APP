@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Bank Reconciliation{% endblock %}
+{% block page_title %}Bank Reconciliation — {{ bank.name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('fin.bank_account_list') }}">Bank Accounts</a></li><li class="breadcrumb-item active">Reconciliation</li>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Bank Balance</div><div class="fs-5 fw-bold text-primary">₹{{ "%.2f"|format(bank.current_bal|float) }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Bank Name</div><div class="fw-semibold">{{ bank.bank_name }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Account No</div><div class="fw-semibold">{{ bank.account_no }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3 text-center"><div class="text-muted small">IFSC</div><div class="fw-semibold">{{ bank.ifsc }}</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="erp-card">
+      <div class="erp-card-header"><span>Import Bank Statement</span></div>
+      <div class="p-4">
+        <form method="POST">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3"><label class="form-label fw-semibold">Statement Date</label><input type="date" name="stmt_date" class="form-control"></div>
+          <div class="table-responsive mb-3">
+            <table class="table table-sm" id="stmtTable">
+              <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Type</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><input type="date" name="txn_date[]" class="form-control form-control-sm"></td>
+                  <td><input type="text" name="txn_desc[]" class="form-control form-control-sm" placeholder="Description"></td>
+                  <td><input type="number" name="txn_amount[]" class="form-control form-control-sm" step="0.01"></td>
+                  <td><select name="txn_type[]" class="form-select form-select-sm"><option value="CR">Credit</option><option value="DR">Debit</option></select></td>
+                  <td><button type="button" class="btn btn-xs btn-outline-danger del-r"><i class="bi bi-trash"></i></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" id="addStmt"><i class="bi bi-plus me-1"></i>Add Row</button>
+            <button type="submit" class="btn btn-primary btn-sm flex-grow-1"><i class="bi bi-upload me-1"></i>Import Statement</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="erp-card">
+      <div class="erp-card-header"><span>GL Entries ({{ bank.gl_account }})</span></div>
+      <div class="table-responsive" style="max-height:300px;overflow-y:auto">
+        <table class="table table-sm erp-table">
+          <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>GL ID</th></tr></thead>
+          <tbody>
+            {% for e in gl_entries %}
+            <tr>
+              <td class="small">{{ e.date }}</td>
+              <td class="small">{{ e.description }}</td>
+              <td class="small">₹{{ "%.2f"|format(e.amount|float) }}</td>
+              <td><code class="small">{{ e.gl_id }}</code></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('addStmt').addEventListener('click',()=>{
+  const tb=document.querySelector('#stmtTable tbody');
+  const r=tb.querySelector('tr').cloneNode(true);
+  r.querySelectorAll('input').forEach(i=>i.value='');
+  r.querySelector('.del-r')?.addEventListener('click',()=>r.remove());
+  tb.appendChild(r);
+});
+document.querySelectorAll('.del-r').forEach(b=>b.addEventListener('click',()=>b.closest('tr').remove()));
+</script>
+{% endblock %}

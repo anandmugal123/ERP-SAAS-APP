@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}GSTR-1{% endblock %}
+{% block page_title %}GSTR-1 — Outward Supplies{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('gst.dashboard') }}">GST</a></li><li class="breadcrumb-item active">GSTR-1</li>{% endblock %}
+{% block content %}
+<form class="mb-4 d-flex gap-2"><input type="month" name="month" class="form-control" style="width:auto" value="{{ month }}"><button class="btn btn-primary btn-sm">Filter</button></form>
+<div class="erp-card"><div class="erp-card-header"><span>Outward Supplies — {{ month }}</span></div>
+<div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Invoice ID</th><th>Customer GSTIN</th><th>Tax Type</th><th>Rate</th><th class="text-end">Taxable Amount</th><th class="text-end">Tax Amount</th></tr></thead>
+<tbody>{% for t in txns %}<tr><td><code>{{ t.ref_id }}</code></td><td class="small">{{ t.gstin }}</td><td class="small">{{ t.tax_type }}</td><td>{{ t.tax_rate }}%</td><td class="text-end">₹{{ "%.2f"|format(t.taxable_amount|float) }}</td><td class="text-end fw-semibold">₹{{ "%.2f"|format(t.tax_amount|float) }}</td></tr>{% else %}<tr><td colspan="6" class="text-muted text-center py-4">No outward supplies for this month</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-primary fw-bold"><td colspan="4">TOTAL</td><td class="text-end">₹{{ "%.2f"|format(total_taxable) }}</td><td class="text-end">₹{{ "%.2f"|format(total_tax) }}</td></tr></tfoot>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Credit Notes{% endblock %}
+{% block page_title %}Credit Notes{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Credit Notes</li>{% endblock %}
+{% block page_actions %}<a href="{{ url_for('enterprise.create_credit_note') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Credit Note</a>{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead><tr><th>CN ID</th><th>Invoice</th><th>Customer</th><th>Amount</th><th>Reason</th><th>Date</th></tr></thead>
+      <tbody>{% for n in notes %}
+<tr><td>{{ n.cn_id }}</td><td>{{ n.invoice_id or '—' }}</td>
+<td>{{ n.customer_name }}</td><td>₹{{ "%.2f"|format(n.gross_total|float) }}</td>
+<td>{{ n.reason[:50] }}</td>
+<td class="text-muted small">{{ n.created_at.strftime('%d %b %Y') if n.created_at else '' }}</td>
+</tr>{% else %}
+<tr><td colspan="6" class="text-muted text-center py-4">No credit notes yet</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

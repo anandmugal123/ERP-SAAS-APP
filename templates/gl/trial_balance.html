@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Trial Balance{% endblock %}
+{% block page_title %}Trial Balance{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('gl.journal') }}">GL</a></li><li class="breadcrumb-item active">Trial Balance</li>{% endblock %}
+{% block content %}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Code</th><th>Account</th><th>Type</th><th class="text-end">Debit (₹)</th><th class="text-end">Credit (₹)</th></tr></thead>
+<tbody>{% for r in rows %}{% if r.debit > 0 or r.credit > 0 %}
+<tr><td><code>{{ r.account.code }}</code></td><td>{{ r.account.name }}</td><td class="text-muted small">{{ r.account.type }}</td>
+<td class="text-end {{ 'fw-semibold' if r.debit > 0 }}">{{ "%.2f"|format(r.debit) if r.debit > 0 else '' }}</td>
+<td class="text-end {{ 'fw-semibold' if r.credit > 0 }}">{{ "%.2f"|format(r.credit) if r.credit > 0 else '' }}</td>
+</tr>{% endif %}{% endfor %}</tbody>
+<tfoot><tr class="table-primary"><td colspan="3" class="fw-bold">TOTAL</td>
+<td class="text-end fw-bold">₹{{ "%.2f"|format(total_debit) }}</td>
+<td class="text-end fw-bold">₹{{ "%.2f"|format(total_credit) }}</td></tr></tfoot>
+</table></div>
+{% if "%.2f"|format(total_debit) == "%.2f"|format(total_credit) %}
+<div class="p-3 text-success"><i class="bi bi-check-circle-fill me-2"></i>Balanced — Debits equal Credits</div>
+{% else %}
+<div class="p-3 text-danger"><i class="bi bi-x-circle-fill me-2"></i>Out of balance by ₹{{ "%.2f"|format((total_debit-total_credit)|abs) }}</div>
+{% endif %}
+</div>
+{% endblock %}

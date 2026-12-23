@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Sales Invoices{% endblock %}
+{% block page_title %}Sales Invoices{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Invoices</li>{% endblock %}
+{% block content %}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Invoice ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+<tbody>{% for i in invoices %}
+<tr>
+  <td><span class="fw-semibold text-primary">{{ i.invoice_id }}</span></td>
+  <td>{{ i.customer_id }}</td>
+  <td class="text-muted small">{{ i.created_at.strftime('%d %b %Y') if i.created_at else '' }}</td>
+  <td>₹{{ "%.2f"|format(i.gross_total|float) }}</td>
+  <td class="text-success">₹{{ "%.2f"|format(i.paid_amount|float) }}</td>
+  <td class="{{ 'text-danger fw-semibold' if i.balance_due>0 else 'text-success' }}">₹{{ "%.2f"|format(i.balance_due|float) }}</td>
+  <td><span class="badge bg-{{ 'success' if i.status=='PAID' else 'warning' if i.status=='PARTIAL' else 'danger' }}-subtle text-{{ 'success' if i.status=='PAID' else 'warning' if i.status=='PARTIAL' else 'danger' }}">{{ i.status }}</span></td>
+  <td><a href="{{ url_for('sales.view_invoice', invoice_id=i.invoice_id) }}" class="btn btn-xs btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+</tr>{% else %}<tr><td colspan="8" class="text-center text-muted py-5">No invoices yet</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

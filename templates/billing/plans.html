@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Plans & Pricing{% endblock %}
+{% block page_title %}Plans & Pricing{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Billing</li>{% endblock %}
+{% block content %}
+<div class="text-center mb-5">
+  <h2 class="fw-bold" style="color:var(--erp-primary)">Simple, transparent pricing</h2>
+  <p class="text-muted">Start with a 14-day free trial. No credit card required.</p>
+</div>
+<div class="row g-4 justify-content-center mb-5">
+{% for plan_key, plan in plans.items() if plan.price_monthly is defined %}
+<div class="col-md-3">
+  <div class="erp-card h-100 {{ 'border-primary' if plan_key=='business' }}" style="{{ 'border-width:2px!important' if plan_key=='business' }}">
+    {% if plan_key=='business' %}<div class="text-center py-1 bg-primary text-white" style="font-size:12px;font-weight:600;border-radius:11px 11px 0 0">Most Popular</div>{% endif %}
+    <div class="p-4 d-flex flex-column h-100">
+      <div class="fw-bold fs-5 mb-1">{{ plan.name }}</div>
+      <div class="fw-bold mb-3" style="font-size:32px;color:var(--erp-primary)">{% if plan.price_monthly==0 %}Free{% elif plan.price_monthly==-1 %}Custom{% else %}₹{{ "{:,}".format(plan.price_monthly) }}<span class="text-muted fs-6">/mo</span>{% endif %}</div>
+      <ul class="list-unstyled small mb-4 flex-grow-1">
+        <li class="py-1 border-bottom"><i class="bi bi-people me-2 text-primary"></i>{{ 'Unlimited' if plan.max_users==-1 else plan.max_users }} user{{ 's' if plan.max_users!=1 }}</li>
+        <li class="py-1 border-bottom"><i class="bi bi-box me-2 text-primary"></i>{{ 'Unlimited' if plan.max_products==-1 else plan.max_products }} products</li>
+        <li class="py-1 border-bottom"><i class="bi bi-{{ 'check-circle text-success' if plan.api_access else 'x-circle text-muted' }} me-2"></i>REST API access</li>
+        <li class="py-1 border-bottom"><i class="bi bi-{{ 'check-circle text-success' if plan.workflow else 'x-circle text-muted' }} me-2"></i>Workflow & approvals</li>
+        <li class="py-1 border-bottom"><i class="bi bi-{{ 'check-circle text-success' if plan.get('sso') else 'x-circle text-muted' }} me-2"></i>SSO / OAuth2</li>
+        <li class="py-1"><i class="bi bi-headset me-2 text-primary"></i>{{ plan.support|title }} support</li>
+      </ul>
+      {% if plan.price_monthly == -1 %}
+      <a href="mailto:sales@erpsuite.com" class="btn btn-outline-primary w-100 mt-auto">Contact Sales</a>
+      {% elif tenant and plan_key == tenant.get('plan','free') %}
+      <button class="btn btn-secondary w-100 mt-auto" disabled>Current Plan</button>
+      {% else %}
+      <a href="{{ url_for('billing.subscribe', plan_name=plan_key) }}" class="btn btn-{{ 'primary' if plan_key=='business' else 'outline-primary' }} w-100 mt-auto">
+        {% if plan.price_monthly==0 %}Downgrade to Free{% else %}Subscribe{% endif %}
+      </a>{% endif %}
+    </div>
+  </div>
+</div>{% endfor %}
+</div>
+{% endblock %}

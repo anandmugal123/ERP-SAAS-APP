@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if edit else 'New' }} Employee{% endblock %}
+{% block page_title %}{{ 'Edit' if edit else 'New' }} Employee{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('hr.list_employees') }}">Employees</a></li><li class="breadcrumb-item active">{{ 'Edit' if edit else 'New' }}</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-8">
+<div class="erp-card"><div class="erp-card-header"><span>Employee Details</span></div><div class="p-4">
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label fw-semibold">Full Name *</label><input type="text" name="name" class="form-control" value="{{ emp.get('name','') }}" required></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Email</label><input type="email" name="email" class="form-control" value="{{ emp.get('email','') }}"></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Phone</label><input type="text" name="phone" class="form-control" value="{{ emp.get('phone','') }}"></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Date of Joining</label><input type="date" name="date_joined" class="form-control" value="{{ emp.get('date_joined','') }}"></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Department</label><select name="department" class="form-select">{% for d in departments %}<option value="{{ d }}" {{ 'selected' if emp.get('department')==d }}>{{ d }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Designation</label><input type="text" name="designation" class="form-control" value="{{ emp.get('designation','') }}"></div>
+    <div class="col-12"><hr><div class="fw-semibold mb-2">Salary Structure</div></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Basic Salary (₹)</label><input type="number" name="basic_salary" class="form-control" value="{{ emp.get('basic_salary',0) }}" step="0.01"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">HRA (₹)</label><input type="number" name="hra" class="form-control" value="{{ emp.get('hra',0) }}" step="0.01"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Allowances (₹)</label><input type="number" name="allowances" class="form-control" value="{{ emp.get('allowances',0) }}" step="0.01"></div>
+    <div class="col-md-4"><div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" name="pf_applicable" {{ 'checked' if emp.get('pf_applicable',True) }}><label class="form-check-label">PF Applicable (12%)</label></div></div>
+    <div class="col-md-4"><div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" name="esi_applicable" {{ 'checked' if emp.get('esi_applicable',True) }}><label class="form-check-label">ESI Applicable (1.75%)</label></div></div>
+    <div class="col-12"><hr><div class="fw-semibold mb-2">Bank & Tax</div></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">PAN No</label><input type="text" name="pan_no" class="form-control" value="{{ emp.get('pan_no','') }}"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Bank Account</label><input type="text" name="bank_account" class="form-control" value="{{ emp.get('bank_account','') }}"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">IFSC</label><input type="text" name="bank_ifsc" class="form-control" value="{{ emp.get('bank_ifsc','') }}"></div>
+    {% if edit %}<div class="col-md-4"><label class="form-label fw-semibold">Status</label><select name="status" class="form-select"><option value="Active" {{ 'selected' if emp.get('status')=='Active' }}>Active</option><option value="Resigned" {{ 'selected' if emp.get('status')=='Resigned' }}>Resigned</option><option value="Terminated" {{ 'selected' if emp.get('status')=='Terminated' }}>Terminated</option></select></div>{% endif %}
+    <div class="col-12 pt-2"><button type="submit" class="btn btn-primary px-4"><i class="bi bi-floppy me-2"></i>Save Employee</button> <a href="{{ url_for('hr.list_employees') }}" class="btn btn-outline-secondary ms-2">Cancel</a></div>
+  </div>
+</form>
+</div></div>
+</div></div>
+{% endblock %}

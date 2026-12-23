@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit User' if edit else 'Create User' }}{% endblock %}
+{% block page_title %}{{ 'Edit User: ' + user.username if edit else 'Create New User' }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('auth.user_list') }}">Users</a></li>
+<li class="breadcrumb-item active">{{ 'Edit' if edit else 'Create' }}</li>
+{% endblock %}
+
+{% block content %}
+<form method="POST" id="userForm">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="row g-4">
+
+    <!-- User Details -->
+    <div class="col-lg-5">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i>User Details</h6>
+            </div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                        {% if edit %}
+                        <input type="text" class="form-control" value="{{ user.username }}" readonly disabled>
+                        {% else %}
+                        <input type="text" name="username" class="form-control" required
+                               pattern="[a-zA-Z0-9_]+" placeholder="lowercase letters, numbers, _"
+                               value="{{ user.get('username', '') }}">
+                        <small class="text-muted">Letters, numbers, and underscore only</small>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" name="full_name" class="form-control"
+                               value="{{ user.get('full_name', '') }}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control"
+                               value="{{ user.get('email', '') }}">
+                    </div>
+                    {% if not edit %}
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+                        <input type="password" name="password" class="form-control" required minlength="6">
+                    </div>
+                    {% else %}
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">New Password <small class="text-muted">(leave blank to keep current)</small></label>
+                        <input type="password" name="new_password" class="form-control" minlength="6">
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="is_active" id="isActive"
+                                   {% if user.get('is_active', True) %}checked{% endif %}>
+                            <label class="form-check-label" for="isActive">Account Active</label>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Role</label>
+                        <select name="role" id="roleSelect" class="form-select" onchange="applyRoleDefaults()">
+                            {% for role_key, (label, color) in roles.items() %}
+                            <option value="{{ role_key }}" {% if user.get('role') == role_key %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Selecting a role auto-fills recommended permissions below. You can then customize.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Permission Matrix -->
+    <div class="col-lg-7">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-shield-check me-2"></i>Permissions Matrix</h6>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-xs btn-outline-success" onclick="selectAll()">Select All</button>
+                    <button type="button" class="btn btn-xs btn-outline-danger" onclick="clearAll()">Clear All</button>
+                </div>
+            </div>
+            <div class="p-4">
+                {% set perm_groups = {
+                    'Company': ['company.view', 'company.edit'],
+                    'Suppliers': ['suppliers.view', 'suppliers.create'],
+                    'Products': ['products.view', 'products.create'],
+                    'Purchase Orders': ['po.view', 'po.create', 'po.pdf'],
+                    'Goods Receipt': ['gr.view', 'gr.post', 'gr.history'],
+                    'Goods Issue': ['gi.view', 'gi.post'],
+                    'Stock': ['stock.view'],
+                    'User Management': ['users.view', 'users.create', 'users.edit', 'users.delete'],
+                } %}
+                {% for group, perms in perm_groups.items() %}
+                <div class="perm-group mb-3">
+                    <div class="perm-group-header d-flex align-items-center justify-content-between mb-2">
+                        <span class="fw-semibold text-uppercase small" style="letter-spacing:.5px">{{ group }}</span>
+                        <button type="button" class="btn btn-xs btn-outline-secondary"
+                                onclick="toggleGroup('{{ group }}')">Toggle</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2" id="group_{{ group|replace(' ','_') }}">
+                        {% for perm in perms %}
+                        <div class="form-check perm-check">
+                            <input class="form-check-input perm-checkbox" type="checkbox"
+                                   name="permissions" value="{{ perm }}" id="perm_{{ perm|replace('.','_') }}"
+                                   {% if perm in user.get('permissions', role_defaults.get(user.get('role','viewer'), [])) %}checked{% endif %}>
+                            <label class="form-check-label perm-label" for="perm_{{ perm|replace('.','_') }}">
+                                <span class="perm-badge">{{ perm.split('.')[1] }}</span>
+                                <span class="perm-module text-muted small">{{ perm }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if not loop.last %}<hr class="my-2">{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-floppy me-2"></i>{{ 'Update User' if edit else 'Create User' }}
+        </button>
+        <a href="{{ url_for('auth.user_list') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const roleDefaults = {{ role_defaults | tojson }};
+
+function applyRoleDefaults() {
+    const role = document.getElementById('roleSelect').value;
+    const defaults = roleDefaults[role] || [];
+    document.querySelectorAll('.perm-checkbox').forEach(cb => {
+        cb.checked = defaults.includes(cb.value);
+    });
+}
+
+function selectAll() {
+    document.querySelectorAll('.perm-checkbox').forEach(cb => cb.checked = true);
+}
+
+function clearAll() {
+    document.querySelectorAll('.perm-checkbox').forEach(cb => cb.checked = false);
+}
+
+function toggleGroup(group) {
+    const id = 'group_' + group.replace(/ /g, '_');
+    const checkboxes = document.querySelectorAll('#' + id + ' .perm-checkbox');
+    const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+    checkboxes.forEach(cb => cb.checked = !anyChecked);
+}
+</script>
+<style>
+.perm-group-header { border-bottom: 1px solid var(--bs-border-color); padding-bottom: 6px; }
+.perm-check { background: var(--bs-tertiary-bg); border-radius: 8px; padding: 6px 12px; border: 1px solid var(--bs-border-color); }
+.perm-label { cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+.perm-badge { font-size: 12px; font-weight: 600; text-transform: capitalize; }
+.perm-module { font-size: 10px; }
+.form-check-input:checked + .perm-label .perm-badge { color: var(--bs-primary); }
+</style>
+{% endblock %}

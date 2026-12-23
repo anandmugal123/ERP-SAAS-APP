@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Record AP Invoice{% endblock %}
+{% block page_title %}Record Supplier Invoice{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('ap.dashboard') }}">Accounts Payable</a></li><li class="breadcrumb-item active">New Invoice</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7">
+<div class="erp-card"><div class="erp-card-header"><span>Invoice Details</span></div><div class="p-4">
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label fw-semibold">Supplier *</label><select name="supplier_id" class="form-select" required><option value="">Select...</option>{% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Link to PO</label><select name="po_id" class="form-select"><option value="">None</option>{% for p in pos %}<option value="{{ p.po_id }}">{{ p.po_id }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Supplier Invoice No *</label><input type="text" name="invoice_no" class="form-control" required></div>
+    <div class="col-md-3"><label class="form-label fw-semibold">Invoice Date</label><input type="date" name="invoice_date" class="form-control" required></div>
+    <div class="col-md-3"><label class="form-label fw-semibold">Due Date</label><input type="date" name="due_date" class="form-control"></div>
+    <div class="col-12"><label class="form-label fw-semibold">Description</label><input type="text" name="description" class="form-control"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Subtotal (₹)</label><input type="number" name="subtotal" class="form-control" step="0.01" min="0" oninput="calcTotal()" id="subtotalField"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Tax Type</label><select name="tax_type" class="form-select"><option>IGST</option><option>CGST/SGST</option></select></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Tax Rate %</label><select name="tax_rate" class="form-select" id="taxRate" onchange="calcTotal()">{% for r in [0,5,12,18,28] %}<option value="{{ r }}" {{ 'selected' if r==18 }}>{{ r }}%</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Tax Amount (₹)</label><input type="number" name="tax_amount" id="taxAmount" class="form-control" step="0.01" readonly></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Gross Total (₹)</label><input type="number" name="gross_total" id="grossTotal" class="form-control" step="0.01" readonly></div>
+    <div class="col-12 pt-2"><button type="submit" class="btn btn-primary px-4"><i class="bi bi-floppy me-2"></i>Record Invoice</button></div>
+  </div>
+</form>
+</div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script>
+function calcTotal(){
+  const sub=parseFloat(document.getElementById('subtotalField').value||0);
+  const rate=parseFloat(document.getElementById('taxRate').value||0);
+  const tax=Math.round(sub*rate)/100;
+  document.getElementById('taxAmount').value=tax.toFixed(2);
+  document.getElementById('grossTotal').value=(sub+tax).toFixed(2);
+}
+</script>{% endblock %}

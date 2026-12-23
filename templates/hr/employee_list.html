@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employees{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Employees</li>{% endblock %}
+{% block page_actions %}{% if has_permission('hr.create') %}<a href="{{ url_for('hr.create_employee') }}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>Add Employee</a>{% endif %}{% if has_permission('payroll.process') %}<a href="{{ url_for('hr.process_payroll') }}" class="btn btn-success btn-sm"><i class="bi bi-cash-stack me-1"></i>Process Payroll</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Emp ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Joined</th><th>Gross Salary</th><th>Status</th><th></th></tr></thead>
+<tbody>{% for e in employees %}
+<tr>
+  <td><code>{{ e.emp_id }}</code></td>
+  <td class="fw-semibold">{{ e.name }}</td>
+  <td>{{ e.department }}</td>
+  <td class="text-muted small">{{ e.designation }}</td>
+  <td class="text-muted small">{{ e.date_joined }}</td>
+  <td>₹{{ "%.0f"|format((e.basic_salary|float + e.hra|float + e.allowances|float)) }}</td>
+  <td><span class="badge bg-{{ 'success' if e.status=='Active' else 'secondary' }}-subtle text-{{ 'success' if e.status=='Active' else 'secondary' }}">{{ e.status }}</span></td>
+  <td>
+    <a href="{{ url_for('hr.view_employee', emp_id=e.emp_id) }}" class="btn btn-xs btn-outline-secondary me-1"><i class="bi bi-eye"></i></a>
+    {% if has_permission('hr.edit') %}<a href="{{ url_for('hr.edit_employee', emp_id=e.emp_id) }}" class="btn btn-xs btn-outline-primary"><i class="bi bi-pencil"></i></a>{% endif %}
+  </td>
+</tr>{% else %}<tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-people d-block fs-2 mb-2 opacity-25"></i>No employees yet</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

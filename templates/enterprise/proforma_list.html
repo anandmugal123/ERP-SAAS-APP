@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Proforma Invoices / Quotations{% endblock %}
+{% block page_title %}Proforma Invoices / Quotations{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Proforma Invoices</li>{% endblock %}
+{% block page_actions %}<a href="{{ url_for('enterprise.create_proforma') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Proforma</a>{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead><tr><th>PF ID</th><th>Customer</th><th>Amount</th><th>Valid Till</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>{% for i in items %}
+<tr><td><a href="{{ url_for('enterprise.proforma_pdf', pf_id=i.proforma_id) }}">{{ i.proforma_id }}</a></td>
+<td>{{ i.customer_name }}</td><td>₹{{ "%.2f"|format(i.gross_total|float) }}</td>
+<td>{{ i.valid_till }}</td>
+<td><span class="badge bg-{{ 'success' if i.status=='CONVERTED' else 'primary' }}-subtle text-{{ 'success' if i.status=='CONVERTED' else 'primary' }}">{{ i.status }}</span></td>
+<td>
+  <a href="{{ url_for('enterprise.proforma_pdf', pf_id=i.proforma_id) }}" class="btn btn-xs btn-outline-secondary" title="PDF"><i class="bi bi-file-pdf"></i></a>
+  {% if i.status == 'OPEN' %}
+  <form method="POST" action="{{ url_for('enterprise.convert_proforma_to_so', pf_id=i.proforma_id) }}" class="d-inline">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-xs btn-success" title="Convert to SO"><i class="bi bi-arrow-right-circle"></i> Convert</button>
+  </form>{% endif %}
+</td></tr>{% else %}
+<tr><td colspan="6" class="text-muted text-center py-4">No proforma invoices yet</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

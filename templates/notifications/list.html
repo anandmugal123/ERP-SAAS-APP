@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notification Centre{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Notifications</li>{% endblock %}
+{% block page_actions %}
+{% if notifs %}
+<form method="POST" action="{{ url_for('notify.mark_all_read') }}">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-check-all me-1"></i>Mark All Read</button>
+</form>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if unread > 0 %}
+<div class="alert alert-info mb-4" style="border-radius:12px;border-left:4px solid #06b6d4">
+  <i class="bi bi-bell-fill me-2"></i>You have <strong>{{ unread }}</strong> unread notification{{ 's' if unread != 1 }}.
+</div>
+{% endif %}
+<div class="d-flex flex-column gap-3">
+{% for n in notifs %}
+<div class="erp-card {{ '' if n.is_read else 'border-primary' }}" style="{{ '' if n.is_read else 'border-left: 3px solid var(--erp-primary) !important;' }}">
+  <div class="p-3 d-flex align-items-start gap-3">
+    <div class="stat-icon bg-{{ 'success' if n.level=='success' else 'warning' if n.level=='warning' else 'danger' if n.level=='danger' else 'info' }}-subtle text-{{ 'success' if n.level=='success' else 'warning' if n.level=='warning' else 'danger' if n.level=='danger' else 'info' }}" style="width:36px;height:36px;font-size:15px;flex-shrink:0">
+      <i class="bi bi-{{ 'check-circle' if n.level=='success' else 'exclamation-triangle' if n.level=='warning' else 'x-circle' if n.level=='danger' else 'info-circle' }}"></i>
+    </div>
+    <div class="flex-grow-1">
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="fw-semibold {{ '' if n.is_read else 'text-primary' }}">{{ n.title }}</span>
+        {% if not n.is_read %}<span class="badge bg-primary rounded-pill" style="font-size:9px">New</span>{% endif %}
+        <span class="badge bg-secondary-subtle text-secondary ms-1 small">{{ n.category }}</span>
+      </div>
+      <div class="text-muted small">{{ n.message }}</div>
+      <div class="text-muted" style="font-size:11px;margin-top:4px"><i class="bi bi-clock me-1"></i>{{ n.created_at_str }}</div>
+    </div>
+    <div class="d-flex gap-2 flex-shrink-0">
+      {% if n.link %}<a href="{{ n.link }}" class="btn btn-xs btn-outline-primary"><i class="bi bi-box-arrow-up-right"></i></a>{% endif %}
+      {% if not n.is_read %}
+      <form method="POST" action="{{ url_for('notify.mark_read', notif_id=n._id) }}">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-xs btn-outline-secondary" title="Mark read"><i class="bi bi-check2"></i></button>
+      </form>{% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="erp-card p-5 text-center text-muted">
+  <i class="bi bi-bell-slash d-block fs-1 mb-2 opacity-20"></i>
+  <div class="fw-semibold">No notifications</div>
+  <div class="small">System alerts and reorder notifications appear here</div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

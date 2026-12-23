@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sales Orders{% endblock %}
+{% block page_title %}Sales Orders{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Sales Orders</li>{% endblock %}
+{% block page_actions %}{% if has_permission('so.create') %}<a href="{{ url_for('sales.create_so') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>New Order</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>SO ID</th><th>Customer</th><th>Date</th><th>Delivery Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+<tbody>
+{% for o in orders %}
+<tr>
+  <td><span class="fw-semibold text-primary">{{ o.so_id }}</span></td>
+  <td>{{ o.customer_id }}</td>
+  <td class="text-muted small">{{ o.created_at.strftime('%d %b %Y') if o.created_at else '' }}</td>
+  <td class="text-muted small">{{ o.delivery_date }}</td>
+  <td class="fw-semibold">₹{{ "%.2f"|format(o.gross_total|float) }}</td>
+  <td><span class="badge bg-{{ status_colors.get(o.status,'secondary') }}-subtle text-{{ status_colors.get(o.status,'secondary') }}">{{ o.status }}</span></td>
+  <td><a href="{{ url_for('sales.view_so', so_id=o.so_id) }}" class="btn btn-xs btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+</tr>
+{% else %}<tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-cart3 d-block fs-2 mb-2 opacity-25"></i>No sales orders yet</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

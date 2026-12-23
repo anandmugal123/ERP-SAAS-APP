@@ -1,0 +1,22 @@
+{%extends"base.html"%}{%block title%}eInvoicing{%endblock%}{%block page_title%}eInvoicing — IRN Management{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">eInvoicing</li>{%endblock%}
+{%block content%}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Invoice</th><th>Customer</th><th>GSTIN</th><th>Amount</th><th>IRN Status</th><th>IRN</th><th>Actions</th></tr></thead>
+<tbody>{% for i in invoices %}
+<tr><td><a href="{{url_for('enterprise.invoice_pdf',invoice_id=i.invoice_id)}}">{{i.invoice_id}}</a></td>
+<td>{{i.customer_name}}</td><td class="text-muted small">{{i.customer_gstin or '—'}}</td>
+<td>₹{{"%.2f"|format(i.gross_total|float)}}</td>
+<td><span class="badge bg-{{'success' if i.irn_status=='IRN_GENERATED' else 'warning' if i.irn_status=='READY' else 'secondary'}}-subtle text-{{'success' if i.irn_status=='IRN_GENERATED' else 'warning' if i.irn_status=='READY' else 'secondary'}}">{{i.irn_status or 'NOT GENERATED'}}</span></td>
+<td class="text-muted small">{{i.get('irn','—')[:20] if i.get('irn') else '—'}}</td>
+<td>
+<a href="{{url_for('compliance.einvoice_detail',invoice_id=i.invoice_id)}}" class="btn btn-xs btn-outline-primary"><i class="bi bi-eye"></i></a>
+{% if not i.irn_status or i.irn_status=='NOT GENERATED' %}
+<form method="POST" action="{{url_for('compliance.generate_irn',invoice_id=i.invoice_id)}}" class="d-inline">
+<input type="hidden" name="_csrf_token" value="{{csrf_token()}}">
+<button class="btn btn-xs btn-info" title="Generate IRN JSON"><i class="bi bi-qr-code"></i> Generate</button>
+</form>{% endif %}
+</td></tr>
+{% else %}<tr><td colspan="7" class="text-muted text-center py-4">No invoices found</td></tr>{% endfor %}
+</tbody></table></div></div>
+{%endblock%}

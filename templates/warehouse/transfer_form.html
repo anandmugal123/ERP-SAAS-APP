@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}New Transfer{% endblock %}
+{% block page_title %}New Warehouse Transfer{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('transfer.list_transfers') }}">Transfers</a></li><li class="breadcrumb-item active">New</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7">
+<div class="erp-card"><div class="erp-card-header"><span>Transfer Details</span></div><div class="p-4">
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><div class="row g-3">
+  <div class="col-12"><label class="form-label fw-semibold">Product *</label>
+    <select name="product_id" class="form-select" id="productSel" onchange="showStock(this)" required>
+      <option value="">Select product...</option>
+      {% for p in products %}<option value="{{ p.product_id }}" data-stock="{{ stock_map.get(p.product_id, 0) }}">{{ p.name }} ({{ p.product_id }}) — Stock: {{ stock_map.get(p.product_id, 0) }}</option>{% endfor %}
+    </select>
+    <div id="stockInfo" class="mt-1 small text-muted"></div></div>
+  <div class="col-md-5"><label class="form-label fw-semibold">From Warehouse *</label>
+    <select name="from_warehouse" class="form-select" required><option value="">Select...</option>
+    {% for w in warehouses %}<option value="{{ w.warehouse_id }}">{{ w.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2 d-flex align-items-end justify-content-center pb-1"><i class="bi bi-arrow-right fs-4 text-muted"></i></div>
+  <div class="col-md-5"><label class="form-label fw-semibold">To Warehouse *</label>
+    <select name="to_warehouse" class="form-select" required><option value="">Select...</option>
+    {% for w in warehouses %}<option value="{{ w.warehouse_id }}">{{ w.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><label class="form-label fw-semibold">Quantity *</label><input type="number" name="quantity" class="form-control" step="0.01" min="0.01" required></div>
+  <div class="col-12"><label class="form-label fw-semibold">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+  <div class="col-12 pt-2"><button type="submit" class="btn btn-primary px-4"><i class="bi bi-arrow-left-right me-2"></i>Execute Transfer</button>
+  <a href="{{ url_for('transfer.list_transfers') }}" class="btn btn-outline-secondary ms-2">Cancel</a></div>
+</div></form>
+</div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script>
+function showStock(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  const stock = opt.dataset.stock;
+  const info = document.getElementById('stockInfo');
+  info.textContent = stock !== undefined ? `Current total stock: ${stock} units` : '';
+}
+</script>{% endblock %}

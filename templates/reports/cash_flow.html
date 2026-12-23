@@ -1,0 +1,33 @@
+{%extends"base.html"%}{%block title%}Cash Flow{%endblock%}{%block page_title%}Cash Flow Statement{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">Cash Flow</li>{%endblock%}
+{%block page_actions%}
+<form method="GET" class="d-flex gap-2"><input type="month" name="period" value="{{period}}" class="form-control form-control-sm" style="width:160px"><button class="btn btn-primary btn-sm">Generate</button></form>
+{%endblock%}
+{%block content%}
+<div class="row justify-content-center"><div class="col-md-7">
+<div class="erp-card">
+<div class="erp-card-header" style="background:rgba(25,135,84,.07)"><span class="text-success fw-bold">A. Operating Activities</span></div>
+<div class="p-4">
+<div class="d-flex justify-content-between mb-2"><span>Cash received from customers (AR)</span><span class="text-success fw-semibold">₹{{"%.2f"|format(ar_received|float)}}</span></div>
+<div class="d-flex justify-content-between mb-2"><span>Cash paid to suppliers (AP)</span><span class="text-danger">- ₹{{"%.2f"|format(ap_paid|float)}}</span></div>
+<div class="d-flex justify-content-between mb-2"><span>Salaries paid</span><span class="text-danger">- ₹{{"%.2f"|format(payroll_paid|float)}}</span></div>
+<div class="border-top pt-2 mt-2 d-flex justify-content-between fw-bold"><span>Net Operating Cash Flow</span>
+<span class="{{'text-success' if net_operating >= 0 else 'text-danger'}}">₹{{"%.2f"|format(net_operating|float)}}</span></div>
+</div>
+<div class="erp-card-header" style="background:rgba(13,110,253,.07)"><span class="text-primary fw-bold">B. Investing Activities</span></div>
+<div class="p-4">
+<div class="d-flex justify-content-between mb-2"><span class="text-muted">Capital expenditures</span><span>₹0.00</span></div>
+<div class="border-top pt-2 mt-2 d-flex justify-content-between fw-bold"><span>Net Investing Cash Flow</span><span>₹{{"%.2f"|format(net_investing|float)}}</span></div>
+</div>
+<div class="erp-card-header" style="background:rgba(220,53,69,.07)"><span class="text-danger fw-bold">C. Financing Activities</span></div>
+<div class="p-4">
+<div class="d-flex justify-content-between mb-2"><span class="text-muted">Loans raised / repaid</span><span>₹0.00</span></div>
+<div class="border-top pt-2 mt-2 d-flex justify-content-between fw-bold"><span>Net Financing Cash Flow</span><span>₹{{"%.2f"|format(net_financing|float)}}</span></div>
+</div>
+<div class="p-4" style="background:#1F4E79">
+<div class="d-flex justify-content-between">
+<span style="color:white;font-weight:700;font-size:16px">Net Change in Cash</span>
+<span style="color:{{'#6ee7b7' if net_change >= 0 else '#fca5a5'}};font-weight:700;font-size:18px">₹{{"%.2f"|format(net_change|float)}}</span>
+</div></div>
+</div></div></div>
+{%endblock%}

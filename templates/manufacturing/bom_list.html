@@ -1,0 +1,16 @@
+{%extends"base.html"%}{%block title%}Bill of Materials{%endblock%}{%block page_title%}Bill of Materials{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">BOM</li>{%endblock%}
+{%block page_actions%}<a href="{{url_for('advanced.create_bom')}}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New BOM</a>{%endblock%}
+{%block content%}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>BOM ID</th><th>Product</th><th>Output Qty</th><th>Components</th><th>BOM Cost</th><th>Version</th><th>Actions</th></tr></thead>
+<tbody>{% for b in boms %}
+<tr><td>{{b.bom_id}}</td><td><strong>{{b.product_name}}</strong></td>
+<td>{{b.output_qty}} {{b.output_uom}}</td>
+<td><span class="badge bg-info-subtle text-info">{{b.components|length}} items</span></td>
+<td>₹{{"%.2f"|format(b.bom_cost|float)}}</td>
+<td>v{{b.version}}</td>
+<td>
+<a href="{{url_for('advanced.create_production_order')}}" class="btn btn-xs btn-success" title="Create production order"><i class="bi bi-play-circle"></i> Produce</a>
+</td></tr>{% else %}<tr><td colspan="7" class="text-muted text-center py-4">No BOMs yet</td></tr>{% endfor %}
+</tbody></table></div></div>{%endblock%}

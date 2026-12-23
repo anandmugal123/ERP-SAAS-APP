@@ -1,0 +1,12 @@
+
+venv/
+.venv/
+__pycache__/
+.env
+
+pdf/
+
+venv/
+.venv/
+__pycache__/
+.env

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}P&L Statement{% endblock %}
+{% block page_title %}Profit & Loss Statement{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('gl.journal') }}">GL</a></li><li class="breadcrumb-item active">P&L</li>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="erp-card"><div class="erp-card-header"><span class="text-success"><i class="bi bi-arrow-up-circle me-2"></i>Income</span></div>
+    <div class="table-responsive"><table class="table erp-table mb-0">
+      <tbody>{% for i in income %}<tr><td>{{ i.account.name }}</td><td class="text-end fw-semibold text-success">₹{{ "%.2f"|format(i.amount) }}</td></tr>{% else %}<tr><td colspan="2" class="text-muted text-center py-3">No income recorded</td></tr>{% endfor %}</tbody>
+      <tfoot><tr class="table-success"><td class="fw-bold">Total Income</td><td class="text-end fw-bold text-success">₹{{ "%.2f"|format(total_income) }}</td></tr></tfoot>
+    </table></div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="erp-card"><div class="erp-card-header"><span class="text-danger"><i class="bi bi-arrow-down-circle me-2"></i>Expenses</span></div>
+    <div class="table-responsive"><table class="table erp-table mb-0">
+      <tbody>{% for e in expense %}<tr><td>{{ e.account.name }}</td><td class="text-end fw-semibold text-danger">₹{{ "%.2f"|format(e.amount) }}</td></tr>{% else %}<tr><td colspan="2" class="text-muted text-center py-3">No expenses recorded</td></tr>{% endfor %}</tbody>
+      <tfoot><tr class="table-danger"><td class="fw-bold">Total Expenses</td><td class="text-end fw-bold text-danger">₹{{ "%.2f"|format(total_expense) }}</td></tr></tfoot>
+    </table></div></div>
+  </div>
+  <div class="col-12">
+    <div class="erp-card border-{{ 'success' if net_profit >= 0 else 'danger' }}" style="border-width:2px!important">
+      <div class="p-4 text-center">
+        <div class="text-muted mb-1">Net {{ 'Profit' if net_profit >= 0 else 'Loss' }}</div>
+        <div class="display-6 fw-bold text-{{ 'success' if net_profit >= 0 else 'danger' }}">₹{{ "%.2f"|format(net_profit|abs) }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

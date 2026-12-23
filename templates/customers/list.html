@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block page_title %}Customers{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Customers</li>{% endblock %}
+{% block page_actions %}
+{% if has_permission('customers.create') %}
+<a href="{{ url_for('customers.create_customer') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Customer</a>
+{% endif %}
+{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>GSTIN</th><th>Credit Limit</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td><code>{{ c.customer_id }}</code></td>
+          <td class="fw-semibold">{{ c.name }}</td>
+          <td class="text-muted small">{{ c.email }}</td>
+          <td class="text-muted small">{{ c.phone }}</td>
+          <td><code class="small">{{ c.gstin }}</code></td>
+          <td>₹{{ "%.0f"|format(c.credit_limit|float) }}</td>
+          <td><span class="badge bg-{{ 'success' if c.is_active else 'secondary' }}-subtle text-{{ 'success' if c.is_active else 'secondary' }}">{{ 'Active' if c.is_active else 'Inactive' }}</span></td>
+          <td>
+            <a href="{{ url_for('customers.view_customer', customer_id=c.customer_id) }}" class="btn btn-xs btn-outline-secondary me-1"><i class="bi bi-eye"></i></a>
+            {% if has_permission('customers.edit') %}<a href="{{ url_for('customers.edit_customer', customer_id=c.customer_id) }}" class="btn btn-xs btn-outline-primary"><i class="bi bi-pencil"></i></a>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-people d-block fs-2 mb-2 opacity-25"></i>No customers yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

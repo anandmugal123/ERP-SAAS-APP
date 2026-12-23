@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Delivery Note{% endblock %}
+{% block page_title %}Create Delivery Note for {{ so.so_id }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('sales.list_so') }}">Sales Orders</a></li><li class="breadcrumb-item active">Delivery Note</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-6">
+<div class="erp-card"><div class="erp-card-header"><span>Delivery Note</span></div><div class="p-4">
+<div class="alert alert-warning mb-4">This will deduct stock for all {{ so.get('line_items',[])|length }} line items.</div>
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-6"><label class="form-label fw-semibold">Delivery Date</label><input type="date" name="delivery_date" class="form-control" required></div>
+    <div class="col-12"><label class="form-label fw-semibold">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+    <div class="col-12"><button type="submit" class="btn btn-info text-white px-4"><i class="bi bi-truck me-2"></i>Create Delivery & Update Stock</button></div>
+  </div>
+</form>
+</div></div>
+</div></div>
+{% endblock %}

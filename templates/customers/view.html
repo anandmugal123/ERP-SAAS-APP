@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block page_title %}{{ customer.name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('customers.list_customers') }}">Customers</a></li><li class="breadcrumb-item active">{{ customer.customer_id }}</li>{% endblock %}
+{% block page_actions %}
+{% if has_permission('so.create') %}<a href="{{ url_for('sales.create_so') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>New Sales Order</a>{% endif %}
+{% if has_permission('customers.edit') %}<a href="{{ url_for('customers.edit_customer', customer_id=customer.customer_id) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="erp-card"><div class="erp-card-header"><span>Customer Info</span></div>
+    <div class="p-3">
+      <div class="mb-2"><div class="text-muted small">ID</div><code>{{ customer.customer_id }}</code></div>
+      <div class="mb-2"><div class="text-muted small">Email</div>{{ customer.email }}</div>
+      <div class="mb-2"><div class="text-muted small">Phone</div>{{ customer.phone }}</div>
+      <div class="mb-2"><div class="text-muted small">GSTIN</div><code>{{ customer.gstin }}</code></div>
+      <div class="mb-2"><div class="text-muted small">Credit Limit</div><strong>₹{{ "%.0f"|format(customer.credit_limit|float) }}</strong></div>
+      <div><div class="text-muted small">Payment Terms</div>{{ customer.payment_terms }} days</div>
+    </div></div>
+  </div>
+  <div class="col-md-8">
+    <div class="erp-card mb-4"><div class="erp-card-header"><span><i class="bi bi-cart3 me-2"></i>Recent Orders</span></div>
+    <div class="table-responsive"><table class="table erp-table mb-0"><thead><tr><th>SO ID</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>{% for o in orders %}<tr><td><a href="{{ url_for('sales.view_so', so_id=o.so_id) }}">{{ o.so_id }}</a></td><td class="text-muted small">{{ o.created_at.strftime('%d %b %Y') if o.created_at else '' }}</td><td>₹{{ "%.2f"|format(o.gross_total|float) }}</td><td><span class="badge bg-primary-subtle text-primary">{{ o.status }}</span></td></tr>{% else %}<tr><td colspan="4" class="text-muted text-center py-3">No orders yet</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+    <div class="erp-card"><div class="erp-card-header"><span><i class="bi bi-file-earmark-invoice me-2"></i>Recent Invoices</span></div>
+    <div class="table-responsive"><table class="table erp-table mb-0"><thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>{% for i in invoices %}<tr><td><a href="{{ url_for('sales.view_invoice', invoice_id=i.invoice_id) }}">{{ i.invoice_id }}</a></td><td class="text-muted small">{{ i.created_at.strftime('%d %b %Y') if i.created_at else '' }}</td><td>₹{{ "%.2f"|format(i.gross_total|float) }}</td><td class="{{ 'text-danger' if i.balance_due > 0 }}">₹{{ "%.2f"|format(i.balance_due|float) }}</td><td><span class="badge bg-{{ 'success' if i.status=='PAID' else 'warning' }}-subtle text-{{ 'success' if i.status=='PAID' else 'warning' }}">{{ i.status }}</span></td></tr>{% else %}<tr><td colspan="5" class="text-muted text-center py-3">No invoices yet</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+  </div>
+</div>
+{% endblock %}

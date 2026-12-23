@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Bank Accounts{% endblock %}
+{% block page_title %}Bank Accounts{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Bank Accounts</li>{% endblock %}
+{% block page_actions %}<a href="{{ url_for('enterprise.create_bank_account') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Account</a>{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead><tr><th>BA ID</th><th>Bank</th><th>Account No.</th><th>IFSC</th><th>Type</th><th>Balance</th><th>Actions</th></tr></thead>
+      <tbody>{% for a in accounts %}
+<tr><td>{{ a.ba_id }}</td><td><strong>{{ a.bank_name }}</strong></td>
+<td><code>{{ a.account_no }}</code></td><td><code>{{ a.ifsc }}</code></td>
+<td>{{ a.account_type }}</td>
+<td class="fw-semibold {{ 'text-danger' if a.current_balance < 0 else 'text-success' }}">
+  {{ a.currency }} {{ "%.2f"|format(a.current_balance|float) }}</td>
+<td><a href="{{ url_for('enterprise.bank_reconciliation', ba_id=a.ba_id) }}" class="btn btn-xs btn-outline-primary">Reconcile</a></td>
+</tr>{% else %}
+<tr><td colspan="7" class="text-muted text-center py-4">No bank accounts yet</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}New e-Way Bill{% endblock %}
+{% block page_title %}Record e-Way Bill{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('compliance.eway_list') }}">e-Way Bills</a></li><li class="breadcrumb-item active">New</li>{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="erp-card">
+  <div class="erp-card-header"><span>e-Way Bill Details</span></div>
+  <div class="p-4">
+    <form method="POST">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label fw-semibold">EWB Number (from NIC portal)</label><input type="text" name="ewb_no" class="form-control" placeholder="12-digit EWB number"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Against Invoice</label>
+          <select name="invoice_id" class="form-select"><option value="">-- Select Invoice --</option>{% for inv in invoices %}<option value="{{ inv.invoice_id }}">{{ inv.invoice_id }} — ₹{{ "%.0f"|format(inv.gross_total|float) }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Vehicle Number</label><input type="text" name="vehicle_no" class="form-control" placeholder="MH12AB1234"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Transporter ID / GSTIN</label><input type="text" name="transport_id" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">From Place</label><input type="text" name="from_place" class="form-control" value="{{ company.get('city','') }}"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">To Place</label><input type="text" name="to_place" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Distance (km)</label><input type="number" name="distance_km" class="form-control" value="0"></div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Total Value (₹)</label><input type="number" name="total_value" class="form-control" step="0.01" value="0"></div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Valid Upto</label><input type="date" name="valid_upto" class="form-control"></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-truck me-2"></i>Save e-Way Bill</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+</div></div>
+{% endblock %}

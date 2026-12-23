@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}All Approval Requests{% endblock %}
+{% block page_title %}All Approval Requests{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('workflow.inbox') }}">Workflow</a></li>
+<li class="breadcrumb-item active">All Requests</li>
+{% endblock %}
+{% block page_actions %}
+<a href="{{ url_for('workflow.rule_list') }}" class="btn btn-sm btn-outline-primary">
+  <i class="bi bi-gear me-1"></i>Manage Rules
+</a>
+{% endblock %}
+
+{% block content %}
+
+{# ── Filters ────────────────────────────────────────────────── #}
+<form method="GET" class="erp-card p-3 mb-4">
+  <div class="d-flex gap-3 flex-wrap align-items-end">
+    <div>
+      <label class="form-label fw-semibold small mb-1">Status</label>
+      <select name="status" class="form-select form-select-sm" style="min-width:140px">
+        <option value="">All Statuses</option>
+        {% for s, color in status_colors.items() %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label fw-semibold small mb-1">Document Type</label>
+      <select name="doc_type" class="form-select form-select-sm" style="min-width:160px">
+        <option value="">All Types</option>
+        {% for dt, label in doc_types.items() %}
+        <option value="{{ dt }}" {% if doc_filter == dt %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-sm btn-primary px-4">Filter</button>
+    <a href="{{ url_for('workflow.all_requests') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    <div class="ms-auto text-muted small">{{ reqs|length }} results</div>
+  </div>
+</form>
+
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table mb-0">
+      <thead>
+        <tr>
+          <th>Request ID</th><th>Document</th><th>Doc ID</th>
+          <th>Submitted By</th><th>Rule</th><th>Progress</th>
+          <th>Status</th><th>Date</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reqs %}
+        <tr>
+          <td><span class="fw-semibold text-primary">{{ r.approval_id }}</span></td>
+          <td><span class="badge bg-secondary-subtle text-secondary">{{ r.doc_label }}</span></td>
+          <td><code>{{ r.document_id }}</code></td>
+          <td>{{ r.created_by }}</td>
+          <td class="small text-muted">{{ r.rule_name }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-1">
+              {% for lv in r.levels %}
+              <div style="width:10px;height:10px;border-radius:50%;background:
+                {% if lv.status=='APPROVED' %}#10b981
+                {% elif lv.status=='REJECTED' %}#ef4444
+                {% elif lv.level==r.current_level and r.status=='PENDING' %}#f59e0b
+                {% else %}#d1d5db{% endif %};
+                border:1px solid rgba(0,0,0,.1)" title="{{ lv.label }}: {{ lv.status }}"></div>
+              {% endfor %}
+            </div>
+          </td>
+          <td>
+            <span class="badge bg-{{ r.status_color }}-subtle text-{{ r.status_color }} border border-{{ r.status_color }}-subtle">
+              {{ r.status }}
+            </span>
+          </td>
+          <td class="text-muted small">{{ r.created_at.strftime('%d %b %Y') if r.created_at else '' }}</td>
+          <td>
+            <a href="{{ url_for('workflow.view_request', approval_id=r.approval_id) }}" class="btn btn-xs btn-outline-secondary">
+              <i class="bi bi-eye"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-5">
+          <i class="bi bi-inbox d-block fs-2 mb-2 opacity-25"></i>
+          No approval requests found.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

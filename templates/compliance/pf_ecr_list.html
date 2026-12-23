@@ -1,0 +1,15 @@
+{%extends"base.html"%}{%block title%}PF ECR{%endblock%}{%block page_title%}PF ECR Challans{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">PF ECR</li>{%endblock%}
+{%block page_actions%}<a href="{{url_for('compliance.generate_pf_ecr')}}" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-text me-1"></i>Generate ECR</a>{%endblock%}
+{%block content%}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>ECR ID</th><th>Month</th><th>Employees</th><th>EE PF</th><th>ER PF</th><th>Total PF</th><th>Actions</th></tr></thead>
+<tbody>{% for e in challans %}
+<tr><td>{{e.ecr_id}}</td><td>{{e.month}}</td><td>{{e.total_employees}}</td>
+<td>₹{{"%.0f"|format(e.total_ee_pf|float)}}</td><td>₹{{"%.0f"|format(e.total_er_pf|float)}}</td>
+<td class="fw-semibold">₹{{"%.0f"|format(e.total_pf|float)}}</td>
+<td>
+<a href="{{url_for('compliance.pf_ecr_detail',ecr_id=e.ecr_id)}}" class="btn btn-xs btn-outline-primary"><i class="bi bi-eye"></i></a>
+<a href="{{url_for('compliance.download_pf_ecr',ecr_id=e.ecr_id)}}" class="btn btn-xs btn-outline-secondary"><i class="bi bi-download"></i> ECR</a>
+</td></tr>{% else %}<tr><td colspan="7" class="text-muted text-center py-4">No ECR challans yet</td></tr>{% endfor %}
+</tbody></table></div></div>{%endblock%}

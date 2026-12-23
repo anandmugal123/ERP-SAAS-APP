@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Create Purchase Order{% endblock %}
+{% block page_title %}Create Purchase Order{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('purchase_order.list_po') }}">Purchase Orders</a></li>
+<li class="breadcrumb-item active">Create PO</li>
+{% endblock %}
+
+{% block content %}
+<form method="POST" id="poForm">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="row g-4">
+    <!-- PO Header -->
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-file-earmark-plus me-2"></i>PO Header</h6>
+            </div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Supplier <span class="text-danger">*</span></label>
+                        <select name="supplier_id" class="form-select" required>
+                            <option value="">Select Supplier</option>
+                            {% for s in suppliers %}
+                            <option value="{{ s.supplier_id }}">{{ s.supplier_id }} - {{ s.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Tax Type</label>
+                        <select name="tax_type" class="form-select" id="taxType">
+                            <option value="CGST/SGST">CGST / SGST (Intra-state)</option>
+                            <option value="IGST">IGST (Inter-state)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Tax Rate (%)</label>
+                        <select name="tax_rate" class="form-select" id="taxRate">
+                            <option value="5">5%</option>
+                            <option value="12">12%</option>
+                            <option value="18" selected>18%</option>
+                            <option value="28">28%</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Notes</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Internal notes..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Line Items -->
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-list-ul me-2"></i>Line Items</h6>
+                <button type="button" class="btn btn-sm btn-success" id="addLineBtn">
+                    <i class="bi bi-plus-circle me-1"></i>Add Line
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table erp-table mb-0" id="lineItemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width:40px">#</th>
+                            <th>Product</th>
+                            <th>Description</th>
+                            <th>UOM</th>
+                            <th style="width:100px">Qty</th>
+                            <th style="width:120px">Unit Price</th>
+                            <th style="width:120px">Line Total</th>
+                            <th style="width:40px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="lineItemsBody">
+                        <!-- Rows added dynamically -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light fw-semibold">
+                            <td colspan="6" class="text-end">Subtotal:</td>
+                            <td id="subtotalDisplay">₹0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr class="table-light">
+                            <td colspan="6" class="text-end text-muted" id="taxLabel">Tax (18%):</td>
+                            <td id="taxDisplay" class="text-muted">₹0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr class="table-primary fw-bold">
+                            <td colspan="6" class="text-end">Gross Total:</td>
+                            <td id="grossDisplay">₹0.00</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-floppy me-2"></i>Save Purchase Order
+        </button>
+        <a href="{{ url_for('purchase_order.list_po') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const products = {{ products | tojson }};
+let lineCount = 0;
+
+function addLine() {
+    lineCount++;
+    const ln = lineCount;
+    const tbody = document.getElementById('lineItemsBody');
+    const row = document.createElement('tr');
+    row.id = `line_row_${ln}`;
+    row.innerHTML = `
+        <td>${ln}
+            <input type="hidden" name="line_${ln}_line_no" value="${ln}">
+        </td>
+        <td>
+            <select name="line_${ln}_product_id" class="form-select form-select-sm" onchange="onProductChange(this, ${ln})" required>
+                <option value="">Select</option>
+                ${products.map(p => `<option value="${p.product_id}" data-desc="${p.description}" data-uom="${p.uom}" data-price="${p.price}">${p.product_id} - ${p.name}</option>`).join('')}
+            </select>
+        </td>
+        <td><input type="text" name="line_${ln}_description" id="line_${ln}_desc" class="form-control form-control-sm"></td>
+        <td><input type="text" name="line_${ln}_uom" id="line_${ln}_uom" class="form-control form-control-sm" style="width:70px"></td>
+        <td><input type="number" name="line_${ln}_quantity" id="line_${ln}_qty" class="form-control form-control-sm" min="0.001" step="any" value="1" oninput="recalc()" required></td>
+        <td><input type="number" name="line_${ln}_unit_price" id="line_${ln}_price" class="form-control form-control-sm" min="0" step="any" value="0" oninput="recalc()" required></td>
+        <td><span id="line_${ln}_total" class="fw-semibold">₹0.00</span></td>
+        <td><button type="button" class="btn btn-xs btn-outline-danger" onclick="removeLine(${ln})"><i class="bi bi-trash"></i></button></td>
+    `;
+    tbody.appendChild(row);
+    recalc();
+}
+
+function onProductChange(sel, ln) {
+    const opt = sel.options[sel.selectedIndex];
+    document.getElementById(`line_${ln}_desc`).value = opt.dataset.desc || '';
+    document.getElementById(`line_${ln}_uom`).value = opt.dataset.uom || '';
+    document.getElementById(`line_${ln}_price`).value = opt.dataset.price || 0;
+    recalc();
+}
+
+function removeLine(ln) {
+    const row = document.getElementById(`line_row_${ln}`);
+    if (row) row.remove();
+    recalc();
+}
+
+function recalc() {
+    let subtotal = 0;
+    const tbody = document.getElementById('lineItemsBody');
+    const rows = tbody.querySelectorAll('tr');
+    rows.forEach(row => {
+        const ln = row.id.replace('line_row_', '');
+        const qty = parseFloat(document.getElementById(`line_${ln}_qty`)?.value || 0);
+        const price = parseFloat(document.getElementById(`line_${ln}_price`)?.value || 0);
+        const total = qty * price;
+        const totalEl = document.getElementById(`line_${ln}_total`);
+        if (totalEl) totalEl.textContent = '₹' + total.toFixed(2);
+        subtotal += total;
+    });
+
+    const taxRate = parseFloat(document.getElementById('taxRate').value);
+    const taxType = document.getElementById('taxType').value;
+    const taxAmount = subtotal * taxRate / 100;
+    const gross = subtotal + taxAmount;
+
+    document.getElementById('subtotalDisplay').textContent = '₹' + subtotal.toFixed(2);
+    document.getElementById('taxDisplay').textContent = '₹' + taxAmount.toFixed(2);
+    document.getElementById('grossDisplay').textContent = '₹' + gross.toFixed(2);
+    document.getElementById('taxLabel').textContent = `${taxType} (${taxRate}%):`;
+}
+
+document.getElementById('addLineBtn').addEventListener('click', addLine);
+document.getElementById('taxRate').addEventListener('change', recalc);
+document.getElementById('taxType').addEventListener('change', recalc);
+
+// Add first line on load
+addLine();
+</script>
+{% endblock %}

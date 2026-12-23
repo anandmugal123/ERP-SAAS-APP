@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Add Cost Centre{% endblock %}
+{% block page_title %}Add Cost / Profit Centre{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('fin.cost_centre_list') }}">Cost Centres</a></li><li class="breadcrumb-item active">Add</li>{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="erp-card">
+  <div class="erp-card-header"><span>Cost Centre Details</span></div>
+  <div class="p-4">
+    <form method="POST">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label fw-semibold">Name *</label><input type="text" name="name" class="form-control" required placeholder="e.g. Sales Department"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Type</label>
+          <select name="type" class="form-select"><option value="Cost Centre">Cost Centre</option><option value="Profit Centre">Profit Centre</option></select>
+        </div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Department</label><input type="text" name="department" class="form-control" placeholder="Finance, Sales, IT..."></div>
+        <div class="col-12"><label class="form-label fw-semibold">Manager</label><input type="text" name="manager" class="form-control"></div>
+        <div class="col-12"><label class="form-label fw-semibold">Description</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-check-lg me-2"></i>Save Cost Centre</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+</div></div>
+{% endblock %}

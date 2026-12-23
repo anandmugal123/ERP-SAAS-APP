@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ so.so_id }}{% endblock %}
+{% block page_title %}Sales Order {{ so.so_id }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('sales.list_so') }}">Sales Orders</a></li><li class="breadcrumb-item active">{{ so.so_id }}</li>{% endblock %}
+{% block page_actions %}
+<span class="badge bg-{{ status_colors.get(so.status,'secondary') }}-subtle text-{{ status_colors.get(so.status,'secondary') }} fs-6 px-3 py-2">{{ so.status }}</span>
+{% if has_permission('invoice.create') and so.status not in ['INVOICED','CANCELLED'] %}<a href="{{ url_for('sales.create_invoice', so_id=so.so_id) }}" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-invoice me-1"></i>Create Invoice</a>{% endif %}
+{% if has_permission('dn.create') and so.status not in ['CANCELLED'] %}<a href="{{ url_for('sales.create_delivery', so_id=so.so_id) }}" class="btn btn-info btn-sm text-white"><i class="bi bi-truck me-1"></i>Delivery Note</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6"><div class="erp-card h-100"><div class="erp-card-header"><span>Customer</span></div><div class="p-3">
+    <div class="fw-bold fs-5">{{ customer.get('name','N/A') }}</div>
+    <div class="text-muted small">{{ customer.get('address','') }}</div>
+    <div class="small mt-1">GSTIN: <code>{{ customer.get('gstin','') }}</code></div>
+    <div class="small">{{ customer.get('email','') }} | {{ customer.get('phone','') }}</div>
+  </div></div></div>
+  <div class="col-md-6"><div class="erp-card h-100"><div class="erp-card-header"><span>Order Info</span></div><div class="p-3">
+    <div class="row g-2 small">
+      <div class="col-6"><div class="text-muted">SO ID</div><div class="fw-semibold">{{ so.so_id }}</div></div>
+      <div class="col-6"><div class="text-muted">Order Date</div><div>{{ so.order_date }}</div></div>
+      <div class="col-6"><div class="text-muted">Delivery Date</div><div>{{ so.delivery_date or '—' }}</div></div>
+      <div class="col-6"><div class="text-muted">Payment Terms</div><div>{{ so.payment_terms }} days</div></div>
+      <div class="col-6"><div class="text-muted">Tax</div><div>{{ so.tax_type }} {{ so.tax_rate }}%</div></div>
+    </div>
+  </div></div></div>
+  <div class="col-12"><div class="erp-card"><div class="erp-card-header"><span>Line Items</span></div>
+  <div class="table-responsive"><table class="table erp-table mb-0">
+    <thead><tr><th>#</th><th>Product</th><th>Description</th><th>UOM</th><th class="text-end">Qty</th><th class="text-end">Unit Price</th><th class="text-end">Total</th></tr></thead>
+    <tbody>{% for li in so.get('line_items',[]) %}<tr>
+      <td>{{ li.line_no }}</td><td><code>{{ li.product_id }}</code></td><td>{{ li.description }}</td><td>{{ li.uom }}</td>
+      <td class="text-end">{{ "%.2f"|format(li.quantity|float) }}</td>
+      <td class="text-end">₹{{ "%.2f"|format(li.unit_price|float) }}</td>
+      <td class="text-end fw-semibold">₹{{ "%.2f"|format(li.line_total|float) }}</td>
+    </tr>{% endfor %}</tbody>
+    <tfoot><tr><td colspan="6" class="text-end fw-bold">Gross Total:</td><td class="text-end fw-bold text-primary fs-6">₹{{ "%.2f"|format(so.gross_total|float) }}</td></tr></tfoot>
+  </table></div></div></div>
+  {% if invoices %}<div class="col-md-6"><div class="erp-card"><div class="erp-card-header"><span>Invoices</span></div>
+  <div class="table-responsive"><table class="table erp-table mb-0"><thead><tr><th>Invoice ID</th><th>Amount</th><th>Balance</th><th>Status</th></tr></thead>
+  <tbody>{% for i in invoices %}<tr><td><a href="{{ url_for('sales.view_invoice', invoice_id=i.invoice_id) }}">{{ i.invoice_id }}</a></td><td>₹{{ "%.2f"|format(i.gross_total|float) }}</td><td class="{{ 'text-danger' if i.balance_due>0 }}">₹{{ "%.2f"|format(i.balance_due|float) }}</td><td><span class="badge bg-{{ 'success' if i.status=='PAID' else 'warning' }}-subtle text-{{ 'success' if i.status=='PAID' else 'warning' }}">{{ i.status }}</span></td></tr>{% endfor %}</tbody>
+  </table></div></div></div>{% endif %}
+</div>
+{% endblock %}

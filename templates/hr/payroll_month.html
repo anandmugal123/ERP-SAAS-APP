@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Payroll {{ month }}{% endblock %}
+{% block page_title %}Payroll — {{ month }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('hr.payroll_list') }}">Payroll</a></li><li class="breadcrumb-item active">{{ month }}</li>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="erp-stat-card"><div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div><div><div class="stat-value">{{ payslips|length }}</div><div class="stat-label">Employees</div></div></div></div>
+  <div class="col-md-3"><div class="erp-stat-card"><div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></div><div><div class="stat-value" style="font-size:18px">₹{{ "%.0f"|format(total_gross) }}</div><div class="stat-label">Total Gross</div></div></div></div>
+  <div class="col-md-3"><div class="erp-stat-card"><div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-arrow-down-circle"></i></div><div><div class="stat-value" style="font-size:18px">₹{{ "%.0f"|format(total_ded) }}</div><div class="stat-label">Deductions</div></div></div></div>
+  <div class="col-md-3"><div class="erp-stat-card" style="border-top:3px solid var(--erp-success)"><div class="stat-icon bg-success-subtle text-success"><i class="bi bi-wallet2"></i></div><div><div class="stat-value text-success" style="font-size:18px">₹{{ "%.0f"|format(total_net) }}</div><div class="stat-label">Net Payable</div></div></div></div>
+</div>
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Emp ID</th><th>Name</th><th>Department</th><th class="text-end">Gross</th><th class="text-end">PF</th><th class="text-end">ESI</th><th class="text-end">TDS</th><th class="text-end">Net</th></tr></thead>
+<tbody>{% for p in payslips %}<tr>
+  <td><code>{{ p.emp_id }}</code></td><td class="fw-semibold">{{ p.name }}</td><td class="text-muted small">{{ p.department }}</td>
+  <td class="text-end">₹{{ "%.0f"|format(p.gross) }}</td>
+  <td class="text-end text-muted">₹{{ "%.0f"|format(p.pf) }}</td>
+  <td class="text-end text-muted">₹{{ "%.0f"|format(p.esi) }}</td>
+  <td class="text-end text-muted">₹{{ "%.0f"|format(p.tds) }}</td>
+  <td class="text-end fw-semibold text-success">₹{{ "%.0f"|format(p.net_salary) }}</td>
+</tr>{% endfor %}</tbody>
+<tfoot><tr class="table-primary fw-bold"><td colspan="3">TOTAL</td><td class="text-end">₹{{ "%.0f"|format(total_gross) }}</td><td colspan="2"></td><td></td><td class="text-end text-success">₹{{ "%.0f"|format(total_net) }}</td></tr></tfoot>
+</table></div></div>
+{% endblock %}

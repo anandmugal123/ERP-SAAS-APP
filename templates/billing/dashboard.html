@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block page_title %}Billing & Subscription{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Billing</li>{% endblock %}
+{% block page_actions %}
+<a href="{{ url_for('billing.plans') }}" class="btn btn-primary btn-sm"><i class="bi bi-arrow-up-circle me-1"></i>Change Plan</a>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="erp-card mb-4"><div class="erp-card-header"><span>Current Subscription</span></div><div class="p-4">
+      <div class="row g-3">
+        <div class="col-md-4"><div class="text-muted small">Plan</div><div class="fw-bold fs-5">{{ plan.name }}</div></div>
+        <div class="col-md-4"><div class="text-muted small">Status</div><span class="badge bg-{{ 'success' if tenant.status=='active' else 'warning' }}-subtle text-{{ 'success' if tenant.status=='active' else 'warning' }} fs-6">{{ tenant.status|title }}</span></div>
+        <div class="col-md-4"><div class="text-muted small">Monthly Price</div><div class="fw-bold">{% if plan.price_monthly==0 %}Free{% else %}₹{{ "{:,}".format(plan.price_monthly) }}{% endif %}</div></div>
+        {% if sub %}<div class="col-md-4"><div class="text-muted small">Started</div><div>{{ sub.started_at.strftime('%d %b %Y') if sub.started_at else '—' }}</div></div>
+        <div class="col-md-4"><div class="text-muted small">Renews</div><div>{{ sub.renews_at.strftime('%d %b %Y') if sub.renews_at else '—' }}</div></div>{% endif %}
+        {% if tenant.get('trial_ends_at') and tenant.status=='trial' %}
+        <div class="col-md-4"><div class="text-muted small">Trial Ends</div><div class="text-warning fw-bold">{{ tenant.trial_ends_at.strftime('%d %b %Y') if tenant.trial_ends_at else '—' }}</div></div>{% endif %}
+      </div>
+      {% if tenant.status == 'active' %}
+      <div class="mt-4 pt-3 border-top">
+        <form method="POST" action="{{ url_for('billing.cancel_subscription') }}" onsubmit="return confirm('Cancel subscription? Your access will end at the current billing period.')">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm">Cancel Subscription</button>
+        </form>
+      </div>{% endif %}
+    </div></div>
+    <div class="erp-card"><div class="erp-card-header"><span>Payment History</span></div>
+    <div class="table-responsive"><table class="table erp-table mb-0">
+      <thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Reference</th><th>Status</th></tr></thead>
+      <tbody>{% for p in payments %}
+        <tr><td class="text-muted small">{{ p.paid_at.strftime('%d %b %Y') if p.paid_at else '' }}</td>
+        <td>{{ p.plan|title }}</td><td>₹{{ "{:,}".format(p.amount) }}</td>
+        <td><code class="small">{{ p.payment_id or p.order_id or '—' }}</code></td>
+        <td><span class="badge bg-success-subtle text-success">{{ p.status|title }}</span></td></tr>
+      {% else %}<tr><td colspan="5" class="text-muted text-center py-4">No payment history yet</td></tr>{% endfor %}</tbody>
+    </table></div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="erp-card mb-4"><div class="erp-card-header"><span>Usage</span></div><div class="p-3">
+      {% set usage = tenant.get('usage',{}) %}
+      {% for res, label in [('users','Users'),('products','Products'),('pos','Purchase Orders')] %}
+      {% set used = usage.get(res,0) %}
+      {% set limit = plan.get('max_'+res,-1) %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small mb-1">
+          <span>{{ label }}</span>
+          <span class="fw-semibold">{{ used }}{% if limit!=-1 %} / {{ limit }}{% endif %}</span>
+        </div>
+        {% if limit!=-1 %}
+        <div style="height:6px;background:var(--bs-border-color);border-radius:99px;overflow:hidden">
+          <div style="width:{{ [100, (used/limit*100)|int]|min }}%;height:100%;background:{{ '#E24B4A' if (used/limit) > 0.9 else '#BA7517' if (used/limit) > 0.7 else '#1D9E75' }};border-radius:99px"></div>
+        </div>{% endif %}
+      </div>{% endfor %}
+    </div></div>
+    <div class="erp-card"><div class="erp-card-header"><span>Plan Features</span></div><div class="p-3">
+      <ul class="list-unstyled small">
+        <li class="py-1 border-bottom"><i class="bi bi-check-circle text-success me-2"></i>{{ 'Unlimited' if plan.get('max_users',-1)==-1 else plan.get('max_users',1) }} users</li>
+        <li class="py-1 border-bottom"><i class="bi bi-{{ 'check-circle text-success' if plan.get('api_access') else 'x-circle text-muted' }} me-2"></i>REST API</li>
+        <li class="py-1 border-bottom"><i class="bi bi-{{ 'check-circle text-success' if plan.get('workflow') else 'x-circle text-muted' }} me-2"></i>Workflow engine</li>
+        <li class="py-1"><i class="bi bi-headset me-2 text-primary"></i>{{ plan.get('support','email')|title }} support</li>
+      </ul>
+      <a href="{{ url_for('billing.plans') }}" class="btn btn-outline-primary btn-sm w-100 mt-2">View All Plans</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

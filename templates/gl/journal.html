@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}General Ledger{% endblock %}
+{% block page_title %}General Ledger — Journal{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">General Ledger</li>{% endblock %}
+{% block page_actions %}
+{% if has_permission('gl.post') %}<a href="{{ url_for('gl.post_entry') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Post Entry</a>{% endif %}
+<a href="{{ url_for('gl.coa') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list-ul me-1"></i>Chart of Accounts</a>
+<a href="{{ url_for('gl.trial_balance') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-card-list me-1"></i>Trial Balance</a>
+<a href="{{ url_for('gl.profit_loss') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-graph-up me-1"></i>P&L</a>
+{% endblock %}
+{% block content %}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>GL ID</th><th>Date</th><th>Description</th><th>Debit Account</th><th>Credit Account</th><th class="text-end">Amount</th><th>Ref</th></tr></thead>
+<tbody>{% for e in entries %}
+<tr><td><code>{{ e.gl_id }}</code></td><td class="text-muted small">{{ e.date }}</td><td>{{ e.description }}</td>
+<td class="text-success small">{{ e.debit_account }}</td><td class="text-danger small">{{ e.credit_account }}</td>
+<td class="text-end fw-semibold">₹{{ "%.2f"|format(e.amount|float) }}</td>
+<td class="text-muted small">{{ e.reference }}</td></tr>
+{% else %}<tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-journal-text d-block fs-2 mb-2 opacity-25"></i>No journal entries yet</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}Mail Settings{% endblock %}
+{% block page_title %}Mail Settings (SMTP){% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Mail Settings</li>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  {# ── Status Banner ───────────────────────────────────────────── #}
+  <div class="col-12">
+    <div class="erp-card" style="border-left:4px solid {{ '#10b981' if mail_configured else '#f59e0b' }}">
+      <div class="p-4 d-flex align-items-center gap-3 flex-wrap">
+        <div class="stat-icon {% if mail_configured %}bg-success-subtle text-success{% else %}bg-warning-subtle text-warning{% endif %}">
+          <i class="bi bi-{% if mail_configured %}envelope-check{% else %}envelope-exclamation{% endif %}"></i>
+        </div>
+        <div>
+          {% if mail_configured %}
+          <div class="fw-bold">Mail Server Configured</div>
+          <div class="text-muted small">Approval & notification emails will be delivered via SMTP.</div>
+          {% else %}
+          <div class="fw-bold text-warning">Mail Server Not Configured</div>
+          <div class="text-muted small">Fill in the SMTP details below. Without this, approval emails are shown on-screen only.</div>
+          {% endif %}
+        </div>
+        <span class="ms-auto badge {% if mail_configured %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+          <i class="bi bi-{% if mail_configured %}check-circle{% else %}exclamation-triangle{% endif %} me-1"></i>
+          {{ 'Active' if mail_configured else 'Not Set' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {# ── Left: SMTP Form ─────────────────────────────────────────── #}
+  <div class="col-lg-7">
+
+    {# Quick preset buttons #}
+    <div class="erp-card mb-4">
+      <div class="erp-card-header"><span><i class="bi bi-lightning-charge me-2 text-warning"></i>Quick Presets</span></div>
+      <div class="p-3 d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="applyPreset('gmail')">
+          <i class="bi bi-google me-1"></i>Gmail
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="applyPreset('gmail_ssl')">
+          <i class="bi bi-google me-1"></i>Gmail SSL
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="applyPreset('outlook')">
+          <i class="bi bi-microsoft me-1"></i>Outlook/O365
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="applyPreset('yahoo')">Yahoo</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="applyPreset('sendgrid')">SendGrid</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="applyPreset('mailgun')">Mailgun</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="applyPreset('zoho')">Zoho</button>
+      </div>
+      <div id="presetTip" class="px-3 pb-3" style="display:none">
+        <div class="alert alert-info mb-0 py-2 small" id="presetTipText"></div>
+      </div>
+    </div>
+
+    <div class="erp-card">
+      <div class="erp-card-header"><span><i class="bi bi-gear me-2 text-primary"></i>SMTP Configuration</span></div>
+      <div class="p-4">
+        <form method="POST" id="smtpForm">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="save">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Mail Server (Host) <span class="text-danger">*</span></label>
+              <input type="text" name="mail_server" id="mailServer" class="form-control"
+                     value="{{ config.get('mail_server','') }}"
+                     placeholder="e.g. smtp.gmail.com">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Port</label>
+              <select name="mail_port" id="mailPort" class="form-select">
+                <option value="587" {% if config.get('mail_port',587)|int == 587 %}selected{% endif %}>587 (STARTTLS)</option>
+                <option value="465" {% if config.get('mail_port',587)|int == 465 %}selected{% endif %}>465 (SSL)</option>
+                <option value="25"  {% if config.get('mail_port',587)|int == 25  %}selected{% endif %}>25 (Plain)</option>
+                <option value="2525"{% if config.get('mail_port',587)|int == 2525%}selected{% endif %}>2525</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Username / Email <span class="text-danger">*</span></label>
+              <input type="text" name="mail_username" id="mailUsername" class="form-control"
+                     value="{{ config.get('mail_username','') }}" placeholder="your@email.com">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                Password <span class="text-danger">*</span>
+                {% if config.get('mail_password') %}
+                <span class="badge bg-success ms-1" style="font-size:10px">Saved</span>
+                {% endif %}
+              </label>
+              <div class="input-group">
+                <input type="password" name="mail_password" id="mailPassword" class="form-control"
+                       placeholder="{% if config.get('mail_password') %}Leave blank to keep current{% else %}Enter password{% endif %}">
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="togglePw('mailPassword',this)">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Default Sender</label>
+              <input type="text" name="mail_default_sender" id="mailSender" class="form-control"
+                     value="{{ config.get('mail_default_sender','') }}"
+                     placeholder="ERP Suite &lt;noreply@yourdomain.com&gt;">
+              <small class="text-muted">Optional — defaults to username if empty.</small>
+            </div>
+            <div class="col-12">
+              <div class="d-flex gap-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" name="mail_use_tls" id="useTLS"
+                         {% if config.get('mail_use_tls', True) %}checked{% endif %}
+                         onchange="syncSecurity('tls')">
+                  <label class="form-check-label" for="useTLS">STARTTLS (port 587)</label>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" name="mail_use_ssl" id="useSSL"
+                         {% if config.get('mail_use_ssl') %}checked{% endif %}
+                         onchange="syncSecurity('ssl')">
+                  <label class="form-check-label" for="useSSL">SSL (port 465)</label>
+                </div>
+              </div>
+              <small class="text-muted">Only one should be active. SSL and STARTTLS are mutually exclusive.</small>
+            </div>
+            <div class="col-12 pt-1">
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-floppy me-2"></i>Save Configuration
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# ── Right column ────────────────────────────────────────────── #}
+  <div class="col-lg-5 d-flex flex-column gap-4">
+
+    {# Diagnostics panel #}
+    <div class="erp-card">
+      <div class="erp-card-header">
+        <span><i class="bi bi-stethoscope me-2 text-info"></i>Connection Diagnostics</span>
+      </div>
+      <div class="p-4">
+        <p class="text-muted small mb-3">
+          Runs step-by-step checks: DNS → TCP → SMTP handshake → Authentication.
+          Use this to pinpoint exactly where a timeout or failure occurs.
+        </p>
+        <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="diagnose">
+          <button type="submit" class="btn btn-info w-100 text-white fw-semibold"
+                  {% if not mail_configured %}disabled title="Save config first"{% endif %}>
+            <i class="bi bi-search me-2"></i>Run Diagnostics
+          </button>
+        </form>
+
+        {% if diag_result %}
+        <div class="mt-3">
+          <div class="alert {% if diag_result.ok %}alert-success{% else %}alert-danger{% endif %} py-2 mb-3"
+               style="border-radius:10px;font-size:13px">
+            <i class="bi bi-{% if diag_result.ok %}check-circle-fill{% else %}x-circle-fill{% endif %} me-2"></i>
+            <strong>{{ diag_result.summary }}</strong>
+          </div>
+          <div class="d-flex flex-column gap-2">
+            {% for step in diag_result.steps %}
+            <div class="d-flex align-items-start gap-2 p-2 rounded"
+                 style="background:var(--bs-tertiary-bg);font-size:12.5px">
+              <i class="bi bi-{% if step.ok %}check-circle-fill text-success{% else %}x-circle-fill text-danger{% endif %} mt-1 flex-shrink-0"></i>
+              <div>
+                <div class="fw-semibold">{{ step.step }}</div>
+                <div class="text-muted">{{ step.detail }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          {% if not diag_result.ok %}
+          <div class="mt-3 p-3 rounded" style="background:#fffbeb;border:1px solid #fde68a;font-size:12.5px;color:#92400e">
+            <strong>💡 Common Fixes:</strong>
+            <ul class="mb-0 mt-1 ps-3">
+              <li><strong>Timed out on port 587:</strong> Try port 465 with SSL enabled instead</li>
+              <li><strong>Timed out on port 465:</strong> Try port 587 with STARTTLS instead</li>
+              <li><strong>DNS fails:</strong> Check server hostname spelling (e.g. smtp.gmail.com)</li>
+              <li><strong>Auth fails on Gmail:</strong> Enable 2FA → generate an App Password</li>
+              <li><strong>Auth fails on Outlook:</strong> Enable SMTP AUTH in Microsoft 365 admin</li>
+              <li><strong>All ports timeout:</strong> Your network/ISP may block outbound SMTP — try port 587 on a different network or use SendGrid/Mailgun as relay</li>
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Test email #}
+    <div class="erp-card">
+      <div class="erp-card-header">
+        <span><i class="bi bi-send me-2 text-success"></i>Send Test Email</span>
+      </div>
+      <div class="p-4">
+        <p class="text-muted small mb-3">
+          After diagnostics pass, send a real email to verify delivery.
+        </p>
+        <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="test">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Recipient</label>
+            <input type="email" name="test_email" class="form-control"
+                   placeholder="test@example.com" required>
+          </div>
+          <button type="submit" class="btn btn-success w-100 fw-semibold"
+                  {% if not mail_configured %}disabled{% endif %}>
+            <i class="bi bi-envelope me-2"></i>Send Test
+          </button>
+        </form>
+        {% if test_result %}
+        <div class="alert {% if test_result.ok %}alert-success{% else %}alert-danger{% endif %} mt-3 mb-0"
+             style="border-radius:10px;font-size:13px">
+          {% if test_result.ok %}
+          <i class="bi bi-check-circle-fill me-2"></i><strong>Delivered!</strong> Check the inbox.
+          {% else %}
+          <i class="bi bi-x-circle-fill me-2"></i>
+          <strong>Failed:</strong> {{ test_result.get('message','Unknown error') }}
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Provider reference #}
+    <div class="erp-card">
+      <div class="erp-card-header"><span><i class="bi bi-table me-2 text-secondary"></i>Provider Reference</span></div>
+      <div class="p-0">
+        <table class="table table-sm mb-0" style="font-size:12px">
+          <thead><tr><th class="ps-3">Provider</th><th>Host</th><th>Port</th><th>Security</th></tr></thead>
+          <tbody>
+            <tr><td class="ps-3">Gmail</td><td>smtp.gmail.com</td><td>587 / 465</td><td>TLS / SSL</td></tr>
+            <tr><td class="ps-3">Outlook/O365</td><td>smtp.office365.com</td><td>587</td><td>TLS</td></tr>
+            <tr><td class="ps-3">Yahoo</td><td>smtp.mail.yahoo.com</td><td>587</td><td>TLS</td></tr>
+            <tr><td class="ps-3">Zoho</td><td>smtp.zoho.com</td><td>587</td><td>TLS</td></tr>
+            <tr><td class="ps-3">SendGrid</td><td>smtp.sendgrid.net</td><td>587</td><td>TLS</td></tr>
+            <tr><td class="ps-3">Mailgun</td><td>smtp.mailgun.org</td><td>587</td><td>TLS</td></tr>
+          </tbody>
+        </table>
+        <div class="p-3 pt-2" style="font-size:11.5px;color:var(--bs-secondary-color)">
+          <i class="bi bi-info-circle me-1"></i>
+          <strong>Gmail:</strong> Requires App Password (not your Google password). Enable 2FA first.<br>
+          <i class="bi bi-info-circle me-1 mt-1"></i>
+          <strong>Outlook:</strong> SMTP AUTH must be enabled per-mailbox in Microsoft 365 Admin Center.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const presets = {{ presets | tojson | safe }};
+
+function applyPreset(key) {
+  const p = presets[key];
+  if (!p) return;
+  document.getElementById('mailServer').value   = p.mail_server || '';
+  document.getElementById('mailPort').value     = p.mail_port   || 587;
+  document.getElementById('useTLS').checked     = p.mail_use_tls;
+  document.getElementById('useSSL').checked     = p.mail_use_ssl;
+  const tip = document.getElementById('presetTip');
+  if (p.tip) {
+    document.getElementById('presetTipText').textContent = '💡 ' + p.tip;
+    tip.style.display = '';
+  } else {
+    tip.style.display = 'none';
+  }
+}
+
+function syncSecurity(changed) {
+  if (changed === 'ssl' && document.getElementById('useSSL').checked) {
+    document.getElementById('useTLS').checked = false;
+    if (document.getElementById('mailPort').value === '587')
+      document.getElementById('mailPort').value = '465';
+  }
+  if (changed === 'tls' && document.getElementById('useTLS').checked) {
+    document.getElementById('useSSL').checked = false;
+    if (document.getElementById('mailPort').value === '465')
+      document.getElementById('mailPort').value = '587';
+  }
+}
+
+function togglePw(fieldId, btn) {
+  const f = document.getElementById(fieldId);
+  f.type = f.type === 'password' ? 'text' : 'password';
+  btn.querySelector('i').className = f.type === 'text' ? 'bi bi-eye-slash' : 'bi bi-eye';
+}
+</script>
+{% endblock %}

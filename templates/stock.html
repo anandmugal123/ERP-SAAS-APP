@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Stock Overview{% endblock %}
+{% block page_title %}Stock Overview{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Stock</li>{% endblock %}
+
+{% block content %}
+<div class="erp-card">
+    <div class="erp-card-header">
+        <h6 class="mb-0"><i class="bi bi-bar-chart-line me-2"></i>Stock Summary ({{ stock_items|length }} items)</h6>
+        <div>
+            {% set low = stock_items|selectattr('low_stock')|list %}
+            {% if low %}
+            <span class="badge bg-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ low|length }} Low Stock</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table erp-table mb-0">
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Warehouse</th>
+                    <th>UOM</th>
+                    <th class="text-end">Min Stock</th>
+                    <th class="text-end">Current Qty</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stock_items %}
+                <tr class="{% if s.low_stock %}table-warning{% endif %}">
+                    <td><span class="badge bg-info text-dark">{{ s.product_id }}</span></td>
+                    <td class="fw-semibold">{{ s.product_name }}</td>
+                    <td>{{ s.warehouse }}</td>
+                    <td>{{ s.uom }}</td>
+                    <td class="text-end text-muted">{{ "%.2f"|format(s.min_stock|float) }}</td>
+                    <td class="text-end fw-bold {% if s.low_stock %}text-danger{% else %}text-success{% endif %}">
+                        {{ "%.2f"|format(s.quantity|float) }}
+                    </td>
+                    <td>
+                        {% if s.low_stock %}
+                        <span class="badge bg-danger">
+                            <i class="bi bi-exclamation-triangle me-1"></i>Low Stock
+                        </span>
+                        {% else %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>OK</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-5">
+                    <i class="bi bi-bar-chart-line fs-2 d-block mb-2 opacity-25"></i>
+                    No stock records yet. Post a Goods Receipt to see stock here.
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Organisation Settings{% endblock %}
+{% block page_title %}Organisation Settings{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Organisation</li>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="erp-card"><div class="erp-card-header"><span>Organisation Details</span></div><div class="p-4">
+    <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label fw-semibold">Organisation Name</label><input type="text" name="name" class="form-control" value="{{ tenant.get('name','') }}"></div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Timezone</label>
+          <select name="timezone" class="form-select">
+            {% for tz in ['Asia/Kolkata','Asia/Dubai','UTC','America/New_York','Europe/London'] %}
+            <option value="{{ tz }}" {{ 'selected' if tenant.get('settings',{}).get('timezone')==tz }}>{{ tz }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-3"><label class="form-label fw-semibold">Currency</label>
+          <select name="currency" class="form-select">
+            {% for c in ['INR','USD','EUR','GBP','AED'] %}
+            <option value="{{ c }}" {{ 'selected' if tenant.get('settings',{}).get('currency')==c }}>{{ c }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-3"><label class="form-label fw-semibold">GST State</label>
+          <input type="text" name="gst_state" class="form-control" value="{{ tenant.get('settings',{}).get('gst_state','') }}" placeholder="e.g. Maharashtra"></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary px-4"><i class="bi bi-floppy me-2"></i>Save</button></div>
+      </div>
+    </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="erp-card"><div class="erp-card-header"><span>Current Plan</span></div><div class="p-4">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-star-fill"></i></div>
+        <div>
+          <div class="fw-bold fs-5">{{ plans.get(tenant.get('plan','free'),{}).get('name','Free') }} Plan</div>
+          <div class="text-muted small">Status: <span class="badge bg-{{ 'success' if tenant.status=='active' else 'warning' }}-subtle text-{{ 'success' if tenant.status=='active' else 'warning' }}">{{ tenant.status }}</span></div>
+        </div>
+      </div>
+      {% if tenant.get('trial_ends_at') and tenant.status == 'trial' %}
+      <div class="alert alert-warning small py-2">Trial ends: {{ tenant.get('trial_ends_at').strftime('%d %b %Y') if tenant.get('trial_ends_at') else '' }}</div>{% endif %}
+      <a href="{{ url_for('billing.plans') }}" class="btn btn-outline-primary w-100">View Plans & Upgrade</a>
+    </div></div>
+    <div class="erp-card mt-4"><div class="erp-card-header"><span>Tenant ID</span></div><div class="p-3">
+      <code class="small">{{ tenant.get('tenant_id','') }}</code>
+      <div class="text-muted small mt-1">Use this ID when contacting support.</div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

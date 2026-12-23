@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Create Budget{% endblock %}
+{% block page_title %}Create Department Budget{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('fin.budget_list') }}">Budgets</a></li><li class="breadcrumb-item active">Create</li>{% endblock %}
+{% block content %}
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="erp-card mb-4">
+      <div class="erp-card-header"><span>Budget Details</span></div>
+      <div class="p-4 row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Financial Year *</label>
+          <select name="fy" class="form-select" required>
+            {% for fy in fys %}<option value="{{ fy }}">{{ fy }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Department *</label>
+          <select name="department" class="form-select" required>
+            {% for d in depts %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="erp-card">
+      <div class="erp-card-header"><span>Budget Line Items</span></div>
+      <div class="p-4">
+        <table class="table"><thead><tr><th>GL Account</th><th>Budget Amount (₹)</th><th></th></tr></thead>
+        <tbody id="lineBody">
+          <tr>
+            <td><select name="account_code[]" class="form-select form-select-sm"><option value="">-- Select Account --</option>{% for a in coa %}<option value="{{ a.code }}">{{ a.code }} — {{ a.name }}</option>{% endfor %}</select></td>
+            <td><input type="number" name="budget_amount[]" class="form-control form-control-sm" step="0.01" value="0"></td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger del-row"><i class="bi bi-trash"></i></button></td>
+          </tr>
+        </tbody></table>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="addRow"><i class="bi bi-plus me-1"></i>Add Line</button>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-check-lg me-2"></i>Create Budget</button>
+  </div>
+</div>
+</form>
+<script>
+document.getElementById('addRow').addEventListener('click',()=>{
+  const tb=document.getElementById('lineBody');
+  const r=tb.querySelector('tr').cloneNode(true);
+  r.querySelectorAll('input').forEach(i=>i.value=0);
+  r.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+  r.querySelector('.del-row')?.addEventListener('click',()=>r.remove());
+  tb.appendChild(r);
+});
+document.querySelectorAll('.del-row').forEach(b=>b.addEventListener('click',()=>b.closest('tr').remove()));
+</script>
+{% endblock %}

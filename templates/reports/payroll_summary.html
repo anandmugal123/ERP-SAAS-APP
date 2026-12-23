@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Payroll Summary{% endblock %}
+{% block page_title %}Payroll Summary{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}">Reports</a></li><li class="breadcrumb-item active">Payroll</li>{% endblock %}
+{% block content %}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Month</th><th class="text-end">Headcount</th><th class="text-end">Gross</th><th class="text-end">PF</th><th class="text-end">TDS</th><th class="text-end">Net Payable</th></tr></thead>
+<tbody>{% for m in months %}<tr>
+  <td class="fw-semibold"><a href="{{ url_for('hr.payroll_month', month=m._id) }}">{{ m._id }}</a></td>
+  <td class="text-end">{{ m.headcount }}</td>
+  <td class="text-end">₹{{ "%.0f"|format(m.total_gross) }}</td>
+  <td class="text-end text-muted">₹{{ "%.0f"|format(m.total_pf) }}</td>
+  <td class="text-end text-muted">₹{{ "%.0f"|format(m.total_tds) }}</td>
+  <td class="text-end fw-semibold text-success">₹{{ "%.0f"|format(m.total_net) }}</td>
+</tr>{% else %}<tr><td colspan="6" class="text-muted text-center py-5">No payroll data</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

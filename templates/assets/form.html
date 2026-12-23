@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Add Asset{% endblock %}
+{% block page_title %}Register Fixed Asset{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('assets.list_assets') }}">Assets</a></li><li class="breadcrumb-item active">New</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7">
+<div class="erp-card"><div class="erp-card-header"><span>Asset Details</span></div><div class="p-4">
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-12"><label class="form-label fw-semibold">Asset Name *</label><input type="text" name="name" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Category</label><select name="category" class="form-select">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Location</label><input type="text" name="location" class="form-control" placeholder="Office/Warehouse/Site"></div>
+    <div class="col-12"><label class="form-label fw-semibold">Description</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Purchase Date</label><input type="date" name="purchase_date" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Cost (₹) *</label><input type="number" name="cost" class="form-control" step="0.01" min="0" required></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Salvage Value (₹)</label><input type="number" name="salvage_value" class="form-control" step="0.01" min="0" value="0"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Useful Life (years)</label><input type="number" name="useful_life_years" class="form-control" min="1" value="5"></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Depreciation Method</label><select name="depreciation_method" class="form-select"><option value="SLM">Straight Line (SLM)</option><option value="WDV">Written Down Value (WDV 20%)</option></select></div>
+    <div class="col-12 pt-2"><button type="submit" class="btn btn-primary px-4"><i class="bi bi-floppy me-2"></i>Register Asset</button> <a href="{{ url_for('assets.list_assets') }}" class="btn btn-outline-secondary ms-2">Cancel</a></div>
+  </div>
+</form>
+</div></div>
+</div></div>
+{% endblock %}

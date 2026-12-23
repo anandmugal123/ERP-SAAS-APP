@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Process Payroll{% endblock %}
+{% block page_title %}Process Payroll{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('hr.payroll_list') }}">Payroll</a></li><li class="breadcrumb-item active">Process</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-5">
+<div class="erp-card"><div class="erp-card-header"><span>Run Payroll</span></div><div class="p-4">
+<div class="alert alert-info mb-4 small">This will calculate salary, PF (12%), ESI (1.75%), and TDS for all active employees for the selected month.</div>
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-4"><label class="form-label fw-semibold">Payroll Month *</label><input type="month" name="month" class="form-control" value="{{ current_month }}" required></div>
+  <button type="submit" class="btn btn-success w-100 fw-semibold"><i class="bi bi-cash-stack me-2"></i>Process Payroll</button>
+</form>
+</div></div>
+</div></div>
+{% endblock %}

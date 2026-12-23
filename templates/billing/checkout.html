@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Complete Payment{% endblock %}
+{% block page_title %}Complete Payment{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-5">
+<div class="erp-card p-4">
+  <div class="text-center mb-4"><div class="fw-bold fs-4">₹{{ "{:,}".format(plan.price_monthly) }}</div><div class="text-muted">{{ plan.name }} Plan — Monthly</div></div>
+  <button id="rzpBtn" class="btn btn-primary w-100 fw-bold py-2"><i class="bi bi-credit-card me-2"></i>Pay with Razorpay</button>
+</div></div></div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const options = {
+  key: "{{ key_id }}", amount: {{ plan.price_monthly * 100 }}, currency: "INR",
+  name: "ERP Suite", description: "{{ plan.name }} Plan — Monthly Subscription",
+  order_id: "{{ order.id }}",
+  handler: function(response) {
+    fetch("{{ url_for('billing.verify_payment') }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": document.querySelector('meta[name=csrf-token]')?.content||'' },
+      body: JSON.stringify({ ...response, plan: "{{ plan_name }}" })
+    }).then(r => r.redirected ? window.location=r.url : r.json().then(d => alert(d.error||'Done')));
+  },
+  prefill: { name: "{{ tenant.name }}", email: "{{ tenant.email }}" },
+  theme: { color: "#2E75B6" }
+};
+document.getElementById('rzpBtn').onclick = () => new Razorpay(options).open();
+</script>
+{% endblock %}

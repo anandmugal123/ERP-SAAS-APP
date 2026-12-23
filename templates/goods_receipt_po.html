@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Goods Receipt{% endblock %}
+{% block page_title %}Post Goods Receipt{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Goods Receipt</li>{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0"><i class="bi bi-box-arrow-in-down me-2"></i>Select Purchase Order</h6>
+            </div>
+            <div class="p-4">
+                <form method="GET" class="d-flex gap-2">
+                    <select name="po_id" class="form-select" style="max-width:350px">
+                        <option value="">-- Select Open/Partial PO --</option>
+                        {% for po in open_pos %}
+                        <option value="{{ po.po_id }}" {% if selected_po and selected_po.po_id == po.po_id %}selected{% endif %}>
+                            {{ po.po_id }} | {{ po.supplier_id }} | {{ po.status }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Load PO</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if selected_po %}
+    <div class="col-12">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-file-earmark-check me-2"></i>
+                    PO: {{ selected_po.po_id }}
+                    <span class="badge status-{{ selected_po.status|lower }} ms-2">{{ selected_po.status }}</span>
+                </h6>
+            </div>
+            <form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="po_id" value="{{ selected_po.po_id }}">
+                <input type="hidden" name="action" value="receive">
+                <div class="table-responsive">
+                    <table class="table erp-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Product ID</th>
+                                <th>Description</th>
+                                <th>UOM</th>
+                                <th class="text-end">Ordered</th>
+                                <th class="text-end">Received</th>
+                                <th class="text-end text-warning">Pending</th>
+                                <th class="text-end text-success">Receive Now</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in selected_po.get('line_items', []) %}
+                            {% set pending = item.get('quantity', 0)|float - item.get('received_qty', 0)|float %}
+                            <tr class="{% if pending <= 0 %}table-success{% endif %}">
+                                <td>{{ item.get('line_no', '') }}</td>
+                                <td><span class="badge bg-info text-dark">{{ item.get('product_id', '') }}</span></td>
+                                <td>{{ item.get('description', '') }}</td>
+                                <td>{{ item.get('uom', '') }}</td>
+                                <td class="text-end">{{ "%.2f"|format(item.get('quantity', 0)|float) }}</td>
+                                <td class="text-end text-success">{{ "%.2f"|format(item.get('received_qty', 0)|float) }}</td>
+                                <td class="text-end fw-semibold {% if pending > 0 %}text-warning{% else %}text-muted{% endif %}">
+                                    {{ "%.2f"|format(pending) }}
+                                </td>
+                                <td class="text-end">
+                                    {% if pending > 0 %}
+                                    <input type="number" name="recv_{{ item.get('line_no') }}"
+                                           class="form-control form-control-sm text-end"
+                                           style="width:100px;margin-left:auto"
+                                           min="0" max="{{ pending }}" step="any" value="0">
+                                    {% else %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Done</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-box-arrow-in-down me-2"></i>Post Goods Receipt
+                    </button>
+                    <a href="{{ url_for('purchase_order.view_po', po_id=selected_po.po_id) }}" class="btn btn-outline-secondary">
+                        View PO
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

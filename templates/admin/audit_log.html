@@ -1,0 +1,31 @@
+{%extends"base.html"%}{%block title%}Audit Log{%endblock%}{%block page_title%}Audit Log Viewer{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">Audit Log</li>{%endblock%}
+{%block content%}
+<div class="erp-card mb-4"><div class="p-3">
+<form method="GET" class="row g-2">
+<div class="col-md-2"><input type="text" name="doc_type" value="{{doc_type}}" class="form-control form-control-sm" placeholder="Doc type"></div>
+<div class="col-md-2"><input type="text" name="actor" value="{{actor}}" class="form-control form-control-sm" placeholder="Actor/User"></div>
+<div class="col-md-2"><select name="action" class="form-select form-select-sm"><option value="">All Actions</option><option value="APPROVAL_REQUESTED">Approval Requested</option><option value="LEVEL_APPROVED">Level Approved</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option><option value="CANCELLED">Cancelled</option></select></div>
+<div class="col-md-2"><input type="date" name="from" value="{{from_date}}" class="form-control form-control-sm"></div>
+<div class="col-md-2"><input type="date" name="to" value="{{to_date}}" class="form-control form-control-sm"></div>
+<div class="col-md-1"><button class="btn btn-primary btn-sm w-100">Filter</button></div>
+</form></div></div>
+<div class="erp-card"><div class="p-3 border-bottom"><strong>{{total}}</strong> audit entries &nbsp;·&nbsp; Page {{page}} of {{pages}}</div>
+<div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>Timestamp</th><th>Document</th><th>Action</th><th>Actor</th><th>Detail</th></tr></thead>
+<tbody>{% for log in logs %}
+<tr>
+<td class="text-muted small">{{log.timestamp.strftime('%d %b %Y %H:%M') if log.timestamp else ''}}</td>
+<td><code class="small">{{log.document_type}}</code><br><span class="text-primary small">{{log.document_id}}</span></td>
+<td><span class="badge bg-{{'success' if 'APPROVED' in log.action else 'danger' if 'REJECTED' in log.action else 'info'}}-subtle text-{{'success' if 'APPROVED' in log.action else 'danger' if 'REJECTED' in log.action else 'info'}}">{{log.action}}</span></td>
+<td class="fw-semibold">{{log.actor}}</td>
+<td class="text-muted small">{{log.detail[:80] if log.detail else ''}}</td>
+</tr>{% else %}<tr><td colspan="5" class="text-muted text-center py-4">No audit log entries</td></tr>{% endfor %}
+</tbody></table></div>
+{% if pages > 1 %}
+<div class="p-3 d-flex gap-2">
+{% if page > 1 %}<a href="?page={{page-1}}&doc_type={{doc_type}}&actor={{actor}}&action={{action}}&from={{from_date}}&to={{to_date}}" class="btn btn-outline-secondary btn-sm">← Prev</a>{% endif %}
+{% if page < pages %}<a href="?page={{page+1}}&doc_type={{doc_type}}&actor={{actor}}&action={{action}}&from={{from_date}}&to={{to_date}}" class="btn btn-outline-secondary btn-sm">Next →</a>{% endif %}
+</div>{% endif %}
+</div>
+{%endblock%}

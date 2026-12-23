@@ -1,0 +1,23 @@
+{%extends"base.html"%}{%block title%}System Health{%endblock%}{%block page_title%}System Health Dashboard{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">System Health</li>{%endblock%}
+{%block content%}
+<div class="row g-4 mb-4">
+<div class="col-md-3"><div class="erp-card text-center p-4"><div class="fw-bold fs-3 text-success">{{db_size_mb}} MB</div><div class="text-muted small">DB Data Size</div></div></div>
+<div class="col-md-3"><div class="erp-card text-center p-4"><div class="fw-bold fs-3 text-info">{{storage_mb}} MB</div><div class="text-muted small">Storage Used</div></div></div>
+<div class="col-md-3"><div class="erp-card text-center p-4"><div class="fw-bold fs-3 text-primary">{{collections.values()|sum}}</div><div class="text-muted small">Total Records</div></div></div>
+<div class="col-md-3"><div class="erp-card text-center p-4"><div class="fw-bold fs-3 text-warning">{{recent_errors|length}}</div><div class="text-muted small">Security Events (recent)</div></div></div>
+</div>
+<div class="row g-4">
+<div class="col-md-6"><div class="erp-card"><div class="erp-card-header"><span>Collection Record Counts</span></div><div class="table-responsive">
+<table class="table table-sm mb-0">{% for name, count in collections.items() %}
+<tr><td><code class="text-muted small">{{name}}</code></td><td class="text-end fw-semibold">{{"{:,}".format(count)}}</td></tr>
+{% endfor %}</table></div></div></div>
+<div class="col-md-6"><div class="erp-card"><div class="erp-card-header"><span>Recent Security Events</span></div><div class="table-responsive">
+<table class="table table-sm mb-0">{% for e in recent_errors %}
+<tr><td class="text-muted small">{{e.ts.strftime('%d %b %H:%M') if e.ts else ''}}</td>
+<td><span class="badge bg-warning-subtle text-warning">{{e.event}}</span></td>
+<td class="text-muted small">{{e.get('ip','')}} — {{e.get('user','')}}</td>
+</tr>{% else %}<tr><td colspan="3" class="text-muted text-center py-3">No security events</td></tr>{% endfor %}
+</table></div></div></div>
+</div>
+{%endblock%}

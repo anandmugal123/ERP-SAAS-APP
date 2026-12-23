@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Chart of Accounts{% endblock %}
+{% block page_title %}Chart of Accounts{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('gl.journal') }}">GL</a></li><li class="breadcrumb-item active">COA</li>{% endblock %}
+{% block content %}
+{% for acc_type in ['Asset','Liability','Equity','Income','Expense'] %}
+{% set group = accounts | selectattr('type','equalto',acc_type) | list %}
+{% if group %}
+<div class="erp-card mb-4"><div class="erp-card-header"><span class="fw-bold">{{ acc_type }}</span></div>
+<div class="table-responsive"><table class="table erp-table mb-0"><thead><tr><th>Code</th><th>Account Name</th><th>Category</th></tr></thead>
+<tbody>{% for a in group %}<tr><td><code>{{ a.code }}</code></td><td>{{ a.name }}</td><td class="text-muted small">{{ a.category }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endif %}{% endfor %}
+{% endblock %}

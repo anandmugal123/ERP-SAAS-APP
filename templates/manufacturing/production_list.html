@@ -1,0 +1,14 @@
+{%extends"base.html"%}{%block title%}Production Orders{%endblock%}{%block page_title%}Production Orders{%endblock%}
+{%block breadcrumb%}<li class="breadcrumb-item active">Production</li>{%endblock%}
+{%block page_actions%}<a href="{{url_for('advanced.create_production_order')}}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Production Order</a>{%endblock%}
+{%block content%}
+<div class="erp-card"><div class="table-responsive"><table class="table erp-table mb-0">
+<thead><tr><th>ID</th><th>Product</th><th>Planned Qty</th><th>Produced</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>{% for o in orders %}
+<tr><td>{{o.production_id}}</td><td><strong>{{o.product_name}}</strong></td>
+<td>{{o.planned_qty}} {{o.output_uom}}</td><td>{{o.produced_qty}}</td>
+<td class="text-muted small">{{o.start_date}}</td><td class="text-muted small">{{o.end_date}}</td>
+<td><span class="badge bg-{{'success' if o.status=='COMPLETED' else 'warning' if o.status=='IN_PROGRESS' else 'primary'}}-subtle text-{{'success' if o.status=='COMPLETED' else 'warning' if o.status=='IN_PROGRESS' else 'primary'}}">{{o.status}}</span></td>
+<td><a href="{{url_for('advanced.production_order_detail',production_id=o.production_id)}}" class="btn btn-xs btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+</tr>{% else %}<tr><td colspan="8" class="text-muted text-center py-4">No production orders yet</td></tr>{% endfor %}
+</tbody></table></div></div>{%endblock%}

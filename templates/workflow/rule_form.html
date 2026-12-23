@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Rule' if edit else 'New Workflow Rule' }}{% endblock %}
+{% block page_title %}{{ 'Edit Rule: ' + rule.name if edit else 'New Workflow Rule' }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('workflow.inbox') }}">Workflow</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('workflow.rule_list') }}">Rules</a></li>
+<li class="breadcrumb-item active">{{ 'Edit' if edit else 'Create' }}</li>
+{% endblock %}
+
+{% block content %}
+<form method="POST" id="ruleForm">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="row g-4">
+
+  {# ── Rule Config ────────────────────────────────────────────── #}
+  <div class="col-lg-5">
+    <div class="erp-card">
+      <div class="erp-card-header"><span><i class="bi bi-sliders me-2 text-primary"></i>Rule Configuration</span></div>
+      <div class="p-4">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Rule Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" required
+                   value="{{ rule.get('name','') }}" placeholder="e.g. High Value PO Approval">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Document Type <span class="text-danger">*</span></label>
+            <select name="document_type" id="docTypeSelect" class="form-select" onchange="updateConditionFields()">
+              {% for dt in doc_types %}
+              <option value="{{ dt }}" {% if rule.get('document_type') == dt %}selected{% endif %}>
+                {{ doc_labels[dt] }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Trigger Condition</label>
+            <select name="condition_op" id="condOpSelect" class="form-select mb-2" onchange="toggleConditionValue()">
+              {% for op, label in condition_ops %}
+              <option value="{{ op }}" {% if rule.get('condition_op') == op %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <div id="condValueRow" class="row g-2">
+              <div class="col-6">
+                <select name="condition_field" id="condFieldSelect" class="form-select form-select-sm">
+                  {% for doc_type, fields in condition_fields.items() %}
+                  {% for fv, fl in fields %}
+                  <option value="{{ fv }}" data-doc="{{ doc_type }}"
+                          {% if rule.get('condition_field') == fv %}selected{% endif %}>{{ fl }}</option>
+                  {% endfor %}
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-6">
+                <input type="number" name="condition_value" class="form-control form-control-sm"
+                       value="{{ rule.get('condition_value', 0)|int }}" min="0" step="1" placeholder="Value">
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Priority</label>
+            <select name="priority" class="form-select">
+              {% for p, color in [('low','secondary'),('normal','primary'),('high','warning'),('urgent','danger')] %}
+              <option value="{{ p }}" {% if rule.get('priority','normal') == p %}selected{% endif %}>
+                {{ p|capitalize }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="notify_email" id="notifyEmail"
+                     {% if rule.get('notify_email', True) %}checked{% endif %}>
+              <label class="form-check-label" for="notifyEmail">Email notifications on decision</label>
+            </div>
+          </div>
+          {% if edit %}
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="is_active" id="isActive"
+                     {% if rule.get('is_active', True) %}checked{% endif %}>
+              <label class="form-check-label" for="isActive">Rule Active</label>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── Approval Levels ────────────────────────────────────────── #}
+  <div class="col-lg-7">
+    <div class="erp-card">
+      <div class="erp-card-header">
+        <span><i class="bi bi-diagram-3 me-2 text-success"></i>Approval Levels</span>
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="addLevel()">
+          <i class="bi bi-plus-circle me-1"></i>Add Level
+        </button>
+      </div>
+      <div class="p-4">
+        <p class="text-muted small mb-3">
+          Define who must approve at each step. Levels are sequential — Level 1 goes first.
+          Each level targets either a <strong>role</strong> (any user with that role) or a specific <strong>user</strong>.
+        </p>
+
+        <div id="levelsContainer">
+          {% set existing_levels = rule.get('levels', []) %}
+          {% if existing_levels %}
+            {% for lv in existing_levels %}
+            <div class="level-card mb-3" data-level="{{ lv.level }}">
+              {{ render_level_card(loop.index, lv, users, roles) }}
+            </div>
+            {% endfor %}
+          {% else %}
+          {# Default single level #}
+          <div class="level-card mb-3" data-level="1">
+            {{ render_level_card(1, {}, users, roles) }}
+          </div>
+          {% endif %}
+        </div>
+
+        <input type="hidden" name="level_count" id="levelCount"
+               value="{{ existing_levels|length if existing_levels else 1 }}">
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 d-flex gap-2">
+    <button type="submit" class="btn btn-primary px-4">
+      <i class="bi bi-floppy me-2"></i>{{ 'Update Rule' if edit else 'Create Rule' }}
+    </button>
+    <a href="{{ url_for('workflow.rule_list') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</div>
+</form>
+{% endblock %}
+
+{% macro render_level_card(index, lv, users, roles) %}
+<div class="level-inner p-3 border rounded-3" style="background:var(--bs-tertiary-bg)">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <div class="level-num">{{ index }}</div>
+      <input type="text" name="level_{{ index }}_label" class="form-control form-control-sm"
+             value="{{ lv.get('label', 'Level ' + index|string) }}" placeholder="Level label"
+             style="max-width:200px">
+    </div>
+    {% if index > 1 %}
+    <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeLevel(this)">
+      <i class="bi bi-trash"></i>
+    </button>
+    {% endif %}
+  </div>
+  <div class="row g-2">
+    <div class="col-sm-4">
+      <label class="form-label small fw-semibold">Approver Type</label>
+      <select name="level_{{ index }}_type" class="form-select form-select-sm"
+              onchange="toggleApproverType(this, {{ index }})">
+        <option value="role" {% if not lv.get('approver_username') %}selected{% endif %}>By Role</option>
+        <option value="user" {% if lv.get('approver_username') %}selected{% endif %}>Specific User</option>
+      </select>
+    </div>
+    <div class="col-sm-8" id="roleDiv_{{ index }}"
+         {% if lv.get('approver_username') %}style="display:none"{% endif %}>
+      <label class="form-label small fw-semibold">Role</label>
+      <select name="level_{{ index }}_role" class="form-select form-select-sm">
+        {% for r in roles %}
+        <option value="{{ r }}" {% if lv.get('approver_role') == r %}selected{% endif %}>{{ r|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-8" id="userDiv_{{ index }}"
+         {% if not lv.get('approver_username') %}style="display:none"{% endif %}>
+      <label class="form-label small fw-semibold">User</label>
+      <select name="level_{{ index }}_user" class="form-select form-select-sm">
+        {% for u in users %}
+        <option value="{{ u.username }}" {% if lv.get('approver_username') == u.username %}selected{% endif %}>
+          {{ u.full_name or u.username }} (@{{ u.username }}) — {{ u.role|capitalize }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block scripts %}
+<script>
+let levelCount = {{ rule.get('levels', [])|length if rule.get('levels') else 1 }};
+
+const usersJson = {{ users | tojson }};
+const rolesJson = {{ roles | tojson }};
+
+function addLevel() {
+  levelCount++;
+  document.getElementById('levelCount').value = levelCount;
+  const container = document.getElementById('levelsContainer');
+  const div = document.createElement('div');
+  div.className = 'level-card mb-3';
+  div.dataset.level = levelCount;
+  div.innerHTML = buildLevelHTML(levelCount);
+  container.appendChild(div);
+}
+
+function buildLevelHTML(idx) {
+  const roleOptions = rolesJson.map(r => `<option value="${r}">${r.charAt(0).toUpperCase()+r.slice(1)}</option>`).join('');
+  const userOptions = usersJson.map(u => `<option value="${u.username}">${u.full_name||u.username} (@${u.username}) — ${u.role}</option>`).join('');
+  return `
+  <div class="level-inner p-3 border rounded-3" style="background:var(--bs-tertiary-bg)">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="level-num">${idx}</div>
+        <input type="text" name="level_${idx}_label" class="form-control form-control-sm" value="Level ${idx}" placeholder="Level label" style="max-width:200px">
+      </div>
+      <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeLevel(this)"><i class="bi bi-trash"></i></button>
+    </div>
+    <div class="row g-2">
+      <div class="col-sm-4">
+        <label class="form-label small fw-semibold">Approver Type</label>
+        <select name="level_${idx}_type" class="form-select form-select-sm" onchange="toggleApproverType(this,${idx})">
+          <option value="role">By Role</option>
+          <option value="user">Specific User</option>
+        </select>
+      </div>
+      <div class="col-sm-8" id="roleDiv_${idx}">
+        <label class="form-label small fw-semibold">Role</label>
+        <select name="level_${idx}_role" class="form-select form-select-sm">${roleOptions}</select>
+      </div>
+      <div class="col-sm-8" id="userDiv_${idx}" style="display:none">
+        <label class="form-label small fw-semibold">User</label>
+        <select name="level_${idx}_user" class="form-select form-select-sm">${userOptions}</select>
+      </div>
+    </div>
+  </div>`;
+}
+
+function removeLevel(btn) {
+  const card = btn.closest('.level-card');
+  card.remove();
+  // Renumber
+  levelCount = 0;
+  document.querySelectorAll('.level-card').forEach(card => {
+    levelCount++;
+    card.dataset.level = levelCount;
+    card.querySelector('.level-num').textContent = levelCount;
+    // rename inputs
+    card.querySelectorAll('[name]').forEach(el => {
+      el.name = el.name.replace(/level_\d+_/, `level_${levelCount}_`);
+    });
+    card.querySelectorAll('[id]').forEach(el => {
+      el.id = el.id.replace(/_\d+$/, `_${levelCount}`);
+    });
+    card.querySelectorAll('[onchange]').forEach(el => {
+      el.setAttribute('onchange', el.getAttribute('onchange').replace(/,\d+\)/, `,${levelCount})`));
+    });
+  });
+  document.getElementById('levelCount').value = levelCount;
+}
+
+function toggleApproverType(sel, idx) {
+  const isUser = sel.value === 'user';
+  document.getElementById(`roleDiv_${idx}`).style.display = isUser ? 'none' : '';
+  document.getElementById(`userDiv_${idx}`).style.display = isUser ? '' : 'none';
+}
+
+function toggleConditionValue() {
+  const op = document.getElementById('condOpSelect').value;
+  document.getElementById('condValueRow').style.display = op === 'always' ? 'none' : '';
+}
+
+function updateConditionFields() {
+  const dt = document.getElementById('docTypeSelect').value;
+  const fieldMap = {{ condition_fields | tojson }};
+  const sel = document.getElementById('condFieldSelect');
+  sel.innerHTML = '';
+  (fieldMap[dt] || []).forEach(([val, label]) => {
+    const opt = document.createElement('option');
+    opt.value = val; opt.textContent = label;
+    sel.appendChild(opt);
+  });
+}
+
+// Init
+toggleConditionValue();
+updateConditionFields();
+</script>
+<style>
+.level-num {
+  width:28px;height:28px;border-radius:50%;background:var(--erp-primary);color:white;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if edit else 'New' }} Customer{% endblock %}
+{% block page_title %}{{ 'Edit' if edit else 'New' }} Customer{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{{ url_for('customers.list_customers') }}">Customers</a></li><li class="breadcrumb-item active">{{ 'Edit' if edit else 'New' }}</li>{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7">
+<div class="erp-card"><div class="erp-card-header"><span>Customer Details</span></div>
+<div class="p-4">
+<form method="POST">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-12"><label class="form-label fw-semibold">Company Name *</label><input type="text" name="name" class="form-control" value="{{ customer.get('name','') }}" required></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Email</label><input type="email" name="email" class="form-control" value="{{ customer.get('email','') }}"></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Phone</label><input type="text" name="phone" class="form-control" value="{{ customer.get('phone','') }}"></div>
+    <div class="col-12"><label class="form-label fw-semibold">Address</label><textarea name="address" class="form-control" rows="2">{{ customer.get('address','') }}</textarea></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">GSTIN</label><input type="text" name="gstin" class="form-control" value="{{ customer.get('gstin','') }}" placeholder="22AAAAA0000A1Z5"></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Credit Limit (₹)</label><input type="number" name="credit_limit" class="form-control" value="{{ customer.get('credit_limit',0) }}" min="0"></div>
+    <div class="col-md-6"><label class="form-label fw-semibold">Payment Terms (days)</label><select name="payment_terms" class="form-select">{% for d in ['15','30','45','60','90'] %}<option value="{{ d }}" {{ 'selected' if customer.get('payment_terms','30')==d }}>{{ d }} days</option>{% endfor %}</select></div>
+    <div class="col-12 pt-2"><button type="submit" class="btn btn-primary px-4"><i class="bi bi-floppy me-2"></i>Save</button> <a href="{{ url_for('customers.list_customers') }}" class="btn btn-outline-secondary ms-2">Cancel</a></div>
+  </div>
+</form>
+</div></div>
+</div></div>
+{% endblock %}

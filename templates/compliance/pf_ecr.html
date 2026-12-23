@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}PF ECR — {{ month }}{% endblock %}
+{% block page_title %}PF ECR Challan — {{ month }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">PF ECR</li>{% endblock %}
+{% block page_actions %}<a href="javascript:window.print()" class="btn btn-outline-primary btn-sm"><i class="bi bi-printer me-1"></i>Print</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Total PF (EE+ER)</div><div class="fs-5 fw-bold text-primary">₹{{ "%.2f"|format(total_pf|float) }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Total EPS</div><div class="fs-5 fw-bold text-warning">₹{{ "%.2f"|format(total_eps|float) }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Company</div><div class="fw-semibold">{{ company.get('name','') }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Month</div><div class="fw-semibold">{{ month }}</div></div></div>
+</div>
+<div class="erp-card">
+  <div class="erp-card-header"><span>ECR Data</span></div>
+  <div class="table-responsive">
+    <table class="table erp-table">
+      <thead><tr><th>Emp ID</th><th>UAN</th><th>Name</th><th>Basic</th><th>Gross</th><th>EE PF (12%)</th><th>ER EPS (8.33%)</th><th>ER EPF</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><code>{{ r.emp_id }}</code></td>
+          <td>{{ r.uan or '—' }}</td>
+          <td>{{ r.name }}</td>
+          <td>₹{{ "%.2f"|format(r.basic|float) }}</td>
+          <td>₹{{ "%.2f"|format(r.gross|float) }}</td>
+          <td class="text-danger">₹{{ "%.2f"|format(r.ee_pf|float) }}</td>
+          <td>₹{{ "%.2f"|format(r.er_eps|float) }}</td>
+          <td>₹{{ "%.2f"|format(r.er_epf|float) }}</td>
+          <td class="fw-bold">₹{{ "%.2f"|format(r.total|float) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No payroll data for {{ month }}.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if rows %}
+      <tfoot class="table-light fw-bold">
+        <tr><td colspan="5">TOTAL</td><td class="text-danger">₹{{ "%.2f"|format(rows|sum(attribute='ee_pf')|float) }}</td><td>₹{{ "%.2f"|format(total_eps|float) }}</td><td></td><td>₹{{ "%.2f"|format(total_pf|float) }}</td></tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

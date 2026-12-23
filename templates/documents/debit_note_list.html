@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Debit Notes{% endblock %}
+{% block page_title %}Debit Notes (Purchase Returns){% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Debit Notes</li>{% endblock %}
+{% block page_actions %}{% if has_permission('ap.create') %}<a href="{{ url_for('docs.create_debit_note') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Debit Note</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-card">
+  <div class="table-responsive">
+    <table class="table erp-table">
+      <thead><tr><th>DN ID</th><th>Supplier</th><th>Against AP Invoice</th><th>Date</th><th>Amount</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for dn in dns %}
+        <tr>
+          <td><strong>{{ dn.dn_id }}</strong></td>
+          <td>{{ dn.supplier_name }}</td>
+          <td><span class="badge bg-warning-subtle text-warning">{{ dn.ap_invoice_id }}</span></td>
+          <td class="text-muted small">{{ dn.created_at.strftime('%d %b %Y') if dn.created_at else '' }}</td>
+          <td class="fw-semibold">₹{{ "%.2f"|format(dn.gross_total|float) }}</td>
+          <td><span class="text-muted small">{{ dn.reason }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No debit notes issued yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
